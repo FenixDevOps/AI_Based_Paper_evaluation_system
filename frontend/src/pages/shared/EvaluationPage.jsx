@@ -1,0 +1,478 @@
+import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import {
+  AlertTriangle,
+  CheckCircle2,
+  FileText,
+  Info,
+  Save,
+} from 'lucide-react';
+import { useApp } from '../../context/AppContext';
+import {
+  calculateGrade,
+  calculatePercentage,
+  formatDate,
+  sumAwardedMarks,
+  sumQuestionMarks,
+} from '../../utils/formatters';
+import {
+  EmptyState,
+  PageTitle,
+  PrimaryButton,
+  SecondaryButton,
+  StatusBadge,
+} from '../../components/common';
+
+function MetricBar({ label, value }) {
+  if (value === null || value === undefined) {
+    return (
+      <div>
+        <div className="flex items-center justify-between text-[11px] text-ink-muted mb-1">
+          <span>{label}</span>
+          <span>Pending</span>
+        </div>
+        <div className="h-1.5 rounded-full bg-slate-200" />
+      </div>
+    );
+  }
+  const pct = Math.round(Math.max(0, Math.min(1, value)) * 100);
+  const color = pct >= 75 ? 'bg-status-success' : pct >= 50 ? 'bg-brand-600' : 'bg-status-warning';
+  return (
+    <div>
+      <div className="flex items-center justify-between text-[11px] mb-1">
+        <span className="text-ink-muted">{label}</span>
+        <span className="font-semibold tabular-nums text-navy-900">{pct}%</span>
+      </div>
+      <div className="h-1.5 overflow-hidden rounded-full bg-slate-200">
+        <div className={`h-full rounded-full ${color}`} style={{ width: `${pct}%` }} />
+      </div>
+    </div>
+  );
+}
+
+export function EvaluationPage() {
+  const { user, submissions, saveEvaluationReview } = useApp();
+  const isTeacher = user?.role === 'teacher';
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const [statusFilter, setStatusFilter] = useState(searchParams.get('filter') || 'all');
+
+  const visibleSubmissions = useMemo(() => {
+    const base = isTeacher
+      ? submissions
+      : submissions.filter((s) => s.studentId === user?.id);
+    if (statusFilter === 'all') return base;
+    return base.filter((s) => s.status === statusFilter);
+  }, [isTeacher, submissions, user?.id, statusFilter]);
+
+  const initialSubId =
+    searchParams.get('submission') || visibleSubmissions[0]?.id || '';
+  const [selectedId, setSelectedId] = useState(initialSubId);
+
+  useEffect(() => {
+    const paramSub = searchParams.get('submission');
+    if (paramSub) {
+      setSelectedId(paramSub);
+    } else if (!visibleSubmissions.some((s) => s.id === selectedId)) {
+      setSelectedId(visibleSubmissions[0]?.id || '');
+    }
+  }, [searchParams, visibleSubmissions, selectedId]);
+
+  const activeSub =
+    submissions.find((s) => s.id === selectedId && (isTeacher || s.studentId === user?.id)) ||
+    visibleSubmissions[0] ||
+    null;
+
+  const [draftEvals, setDraftEvals] = useState([]);
+  const [draftComment, setDraftComment] = useState('');
+
+  useEffect(() => {
+    if (activeSub) {
+      setDraftEvals(activeSub.evaluations.map((e) => ({ ...e })));
+      setDraftComment(activeSub.teacherComment || '');
+    } else {
+      setDraftEvals([]);
+      setDraftComment('');
+    }
+  }, [activeSub]);
+
+  const handleMarkChange = (idx, rawValue, maxMarks) => {
+    const parsed = rawValue === '' ? 0 : Number(rawValue);
+    const bounded = Math.max(0, Math.min(maxMarks, Number.isNaN(parsed) ? 0 : parsed));
+    setDraftEvals((prev) =>
+      prev.map((item, i) => (i === idx ? { ...item, awardedMarks: bounded } : item))
+    );
+  };
+
+  const handleNoteChange = (idx, value) => {
+    setDraftEvals((prev) =>
+      prev.map((item, i) => (i === idx ? { ...item, teacherNote: value } : item))
+    );
+  };
+
+  const totalAwarded = sumAwardedMarks(draftEvals);
+  const totalMax = sumQuestionMarks(draftEvals);
+  const percentage = calculatePercentage(totalAwarded, totalMax);
+  const grade = calculateGrade(percentage);
+
+  const handleAction = (mode) => {
+    if (!activeSub) return;
+    if (mode === 'approve') {
+      saveEvaluationReview(activeSub.id, {
+        evaluations: draftEvals,
+        teacherComment: draftComment,
+        status: 'evaluated',
+        teacherApproved: true,
+        requiresManualReview: false,
+      });
+    } else if (mode === 'review') {
+      saveEvaluationReview(activeSub.id, {
+        evaluations: draftEvals,
+        teacherComment: draftComment,
+        status: 'needs_review',
+        teacherApproved: false,
+        requiresManualReview: true,
+      });
+    } else {
+      saveEvaluationReview(activeSub.id, {
+        evaluations: draftEvals,
+        teacherComment: draftComment,
+        status: activeSub.status,
+        teacherApproved: activeSub.teacherApproved,
+        requiresManualReview: activeSub.requiresManualReview,
+      });
+    }
+  };
+
+  return (
+    <div>
+      <PageTitle
+        title={isTeacher ? 'AI Evaluation Review' : 'My Evaluations & Feedback'}
+        subtitle={
+          isTeacher
+            ? 'Inspect AI-generated rubric evidence, adjust marks where needed, add comments, and approve results.'
+            : 'Review question-wise marks, concept indicators, and evaluation feedback for your submitted sheets.'
+        }
+      />
+
+      <div className="mb-5 flex items-start gap-2.5 rounded-md border border-blue-200 bg-brand-50 px-4 py-2.5 text-xs text-brand-800">
+        <Info className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
+        <p>
+          <strong>Demonstration Evaluation Data:</strong> The scores and feedback shown below illustrate the Phase 1/2 Python engine output format using local sample data. Live backend API execution is planned for Phase 5.
+        </p>
+      </div>
+
+      {/* Filter pills */}
+      <div className="mb-4 flex flex-wrap items-center gap-1.5">
+        {[
+          { key: 'all', label: 'All' },
+          { key: 'needs_review', label: 'Manual Review' },
+          { key: 'pending', label: 'Pending' },
+          { key: 'evaluated', label: 'Evaluated' },
+        ].map((f) => (
+          <button
+            key={f.key}
+            type="button"
+            onClick={() => {
+              setStatusFilter(f.key);
+              const next = new URLSearchParams(searchParams);
+              next.delete('submission');
+              if (f.key === 'all') next.delete('filter');
+              else next.set('filter', f.key);
+              setSearchParams(next, { replace: true });
+            }}
+            className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+              statusFilter === f.key
+                ? 'bg-navy-900 text-white'
+                : 'bg-white border border-slate-200 text-ink-muted hover:bg-slate-50 hover:text-navy-900'
+            }`}
+          >
+            {f.label}
+          </button>
+        ))}
+      </div>
+
+      {visibleSubmissions.length === 0 ? (
+        <EmptyState
+          title="No evaluations in this view"
+          message={
+            isTeacher
+              ? 'Try switching the status filter to inspect other submissions.'
+              : 'You have no submitted answer sheets matching this filter yet.'
+          }
+        />
+      ) : (
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-12 items-start">
+          {/* Left list of submissions */}
+          <div className="surface-card xl:col-span-4 overflow-hidden">
+            <div className="border-b border-slate-200 px-4 py-3">
+              <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
+                Submissions ({visibleSubmissions.length})
+              </p>
+            </div>
+            <div className="divide-y divide-slate-100 max-h-[680px] overflow-y-auto">
+              {visibleSubmissions.map((sub) => {
+                const subObt = sumAwardedMarks(sub.evaluations);
+                const subMax = sumQuestionMarks(sub.evaluations);
+                const isSelected = activeSub?.id === sub.id;
+                return (
+                  <button
+                    key={sub.id}
+                    type="button"
+                    onClick={() => setSelectedId(sub.id)}
+                    className={`w-full text-left px-4 py-3.5 transition-colors border-l-[3px] ${
+                      isSelected
+                        ? 'border-l-brand-600 bg-brand-50/50'
+                        : 'border-l-transparent hover:bg-slate-50'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <p className="text-sm font-semibold text-navy-900 truncate">
+                        {isTeacher ? sub.studentName : sub.subject}
+                      </p>
+                      <StatusBadge status={sub.status} />
+                    </div>
+                    <p className="mt-0.5 text-xs text-ink-muted truncate">
+                      {isTeacher ? `${sub.rollNumber} · ${sub.subject}` : sub.examTitle}
+                    </p>
+                    <div className="mt-2 flex items-center justify-between text-xs">
+                      <span className="text-ink-muted">{formatDate(sub.submittedAt)}</span>
+                      <span className="font-semibold tabular-nums text-navy-900">
+                        {subObt} / {subMax}
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Right detail workspace */}
+          {activeSub && (
+            <div className="xl:col-span-8 space-y-5">
+              {/* Header summary card */}
+              <div className="surface-card p-5">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h2 className="text-base font-semibold text-navy-900">
+                        {activeSub.examTitle}
+                      </h2>
+                      <StatusBadge status={activeSub.status} />
+                      <span className="rounded border border-slate-200 bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-600">
+                        Demo Data
+                      </span>
+                    </div>
+                    <p className="mt-1 text-xs text-ink-muted">
+                      {activeSub.studentName} ({activeSub.rollNumber}) · Submitted {formatDate(activeSub.submittedAt)} · File:{' '}
+                      <span className="inline-flex items-center gap-1 font-medium text-ink-main">
+                        <FileText className="h-3 w-3" />
+                        {activeSub.fileName}
+                      </span>
+                    </p>
+                    {activeSub.ocrConfidence !== null && (
+                      <p className="mt-1 text-xs text-ink-muted">
+                        OCR Confidence:{' '}
+                        <span className="font-medium text-navy-900">
+                          {Math.round(activeSub.ocrConfidence * 100)}%
+                        </span>{' '}
+                        · Evaluation Confidence:{' '}
+                        <span className="font-medium text-navy-900">
+                          {activeSub.overallConfidence !== null
+                            ? `${Math.round(activeSub.overallConfidence * 100)}%`
+                            : 'Pending'}
+                        </span>
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-4 shrink-0 rounded-md border border-slate-200 bg-slate-50 px-4 py-2.5">
+                    <div className="text-right">
+                      <p className="text-[11px] font-medium uppercase tracking-wide text-ink-muted">Total</p>
+                      <p className="text-lg font-semibold tabular-nums text-navy-900">
+                        {totalAwarded} / {totalMax}
+                      </p>
+                    </div>
+                    <div className="h-8 w-px bg-slate-200" />
+                    <div className="text-center">
+                      <p className="text-[11px] font-medium uppercase tracking-wide text-ink-muted">Grade</p>
+                      <p className="text-lg font-semibold text-brand-600">{grade}</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Question-wise breakdown */}
+              {draftEvals.map((ev, idx) => (
+                <div key={ev.questionId} className="surface-card p-5 space-y-4">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between border-b border-slate-100 pb-3">
+                    <div className="min-w-0">
+                      <span className="inline-block rounded bg-navy-900 px-2 py-0.5 text-xs font-semibold text-white mr-2">
+                        {ev.questionNumber}
+                      </span>
+                      <span className="text-sm font-semibold text-navy-900">{ev.questionText}</span>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      {isTeacher ? (
+                        <div className="flex items-center gap-1.5">
+                          <label htmlFor={`marks-${ev.questionId}`} className="text-xs text-ink-muted">
+                            Marks:
+                          </label>
+                          <input
+                            id={`marks-${ev.questionId}`}
+                            type="number"
+                            min="0"
+                            max={ev.maxMarks}
+                            step="0.5"
+                            value={ev.awardedMarks}
+                            onChange={(e) => handleMarkChange(idx, e.target.value, ev.maxMarks)}
+                            className="form-input w-20 py-1 text-right font-semibold tabular-nums"
+                          />
+                          <span className="text-xs font-medium text-ink-muted">/ {ev.maxMarks}</span>
+                        </div>
+                      ) : (
+                        <span className="rounded border border-brand-200 bg-brand-50 px-2.5 py-1 text-xs font-semibold tabular-nums text-brand-700">
+                          {ev.awardedMarks} / {ev.maxMarks} marks
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Side-by-side reference vs student answer */}
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <div className="rounded-md border border-slate-200 bg-slate-50/70 p-3.5">
+                      <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
+                        Reference Answer
+                      </p>
+                      <p className="text-sm text-ink-main leading-relaxed">{ev.referenceAnswer}</p>
+                    </div>
+                    <div className="rounded-md border border-blue-100 bg-brand-50/40 p-3.5">
+                      <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-brand-700">
+                        Student Answer
+                      </p>
+                      <p className="text-sm text-ink-main leading-relaxed">{ev.studentAnswer}</p>
+                    </div>
+                  </div>
+
+                  {/* Signal indicators */}
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 pt-1">
+                    <MetricBar label="Semantic Similarity" value={ev.semanticSimilarity} />
+                    <MetricBar label="Keyword Coverage" value={ev.keywordCoverage} />
+                    <MetricBar label="Concept Coverage" value={ev.conceptCoverage} />
+                  </div>
+
+                  {/* Feedback & keywords */}
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2 border-t border-slate-100 pt-3">
+                    <div>
+                      <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
+                        Evaluation Feedback
+                      </p>
+                      <ul className="space-y-1 text-xs text-ink-main">
+                        {(ev.feedback || []).map((msg, fi) => (
+                          <li key={fi} className="flex items-start gap-2">
+                            <span className="mt-1.5 h-1 w-1 rounded-full bg-brand-600 shrink-0" />
+                            <span>{msg}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <div>
+                      <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
+                        Keyword Evidence
+                      </p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {(ev.matchedKeywords || []).map((kw) => (
+                          <span key={`m-${kw}`} className="rounded border border-green-200 bg-green-50 px-2 py-0.5 text-[11px] font-medium text-green-700">
+                            {kw}
+                          </span>
+                        ))}
+                        {(ev.missingKeywords || []).map((kw) => (
+                          <span key={`miss-${kw}`} className="rounded border border-red-200 bg-red-50 px-2 py-0.5 text-[11px] font-medium text-red-700">
+                            Missing: {kw}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Teacher note */}
+                  {isTeacher ? (
+                    <div className="pt-1">
+                      <label htmlFor={`note-${ev.questionId}`} className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
+                        Question Comment (optional)
+                      </label>
+                      <input
+                        id={`note-${ev.questionId}`}
+                        type="text"
+                        value={ev.teacherNote || ''}
+                        onChange={(e) => handleNoteChange(idx, e.target.value)}
+                        placeholder="Add reasoning for mark adjustment or feedback..."
+                        className="form-input mt-1 py-1.5 text-xs"
+                      />
+                    </div>
+                  ) : (
+                    ev.teacherNote && (
+                      <div className="rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-ink-main">
+                        <span className="font-semibold text-navy-900">Instructor note: </span>
+                        {ev.teacherNote}
+                      </div>
+                    )
+                  )}
+                </div>
+              ))}
+
+              {/* Teacher final decision panel */}
+              {isTeacher ? (
+                <div className="surface-card p-5 space-y-4">
+                  <div>
+                    <label htmlFor="overall-comment" className="form-label">
+                      Overall Instructor Comment
+                    </label>
+                    <textarea
+                      id="overall-comment"
+                      rows={3}
+                      value={draftComment}
+                      onChange={(e) => setDraftComment(e.target.value)}
+                      placeholder="Summary feedback visible to the student once approved..."
+                      className="form-input"
+                    />
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4">
+                    <button
+                      type="button"
+                      onClick={() => handleAction('review')}
+                      className="inline-flex items-center gap-1.5 rounded-md border border-amber-300 bg-amber-50 px-3.5 py-2 text-sm font-medium text-amber-800 hover:bg-amber-100"
+                    >
+                      <AlertTriangle className="h-4 w-4" />
+                      Request Manual Review
+                    </button>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <SecondaryButton onClick={() => handleAction('draft')}>
+                        <Save className="h-4 w-4" />
+                        Save Draft
+                      </SecondaryButton>
+                      <PrimaryButton onClick={() => handleAction('approve')}>
+                        <CheckCircle2 className="h-4 w-4" />
+                        Approve Marks ({totalAwarded}/{totalMax})
+                      </PrimaryButton>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                activeSub.teacherComment && (
+                  <div className="surface-card p-4">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted mb-1">
+                      Overall Instructor Comment
+                    </p>
+                    <p className="text-sm text-ink-main">{activeSub.teacherComment}</p>
+                  </div>
+                )
+              )}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
