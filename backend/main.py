@@ -11,12 +11,13 @@ import logging
 from contextlib import asynccontextmanager
 from typing import AsyncGenerator
 
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from sqlalchemy.orm import Session
 
 from backend.config import get_settings
-from backend.database import init_db
+from backend.database import check_database_health, get_db, init_db
 from backend.routes import auth, evaluation, exams, questions, results, uploads
 
 settings = get_settings()
@@ -68,12 +69,18 @@ async def global_exception_handler(request: Request, exc: Exception) -> JSONResp
 
 
 @app.get("/health", tags=["System"])
-def health_check() -> dict:
-    """Health check endpoint verifying API responsiveness."""
-    return {
-        "status": "healthy",
-        "application": settings.app_name,
-    }
+def health_check(db: Session = Depends(get_db)) -> JSONResponse:
+    """Health check endpoint verifying live API and database connectivity."""
+    db_status = check_database_health(db)
+    is_ok = bool(db_status.get("connected"))
+    return JSONResponse(
+        status_code=200 if is_ok else 503,
+        content={
+            "status": "healthy" if is_ok else "degraded",
+            "application": settings.app_name,
+            "database": db_status,
+        },
+    )
 
 
 # Register all API routers

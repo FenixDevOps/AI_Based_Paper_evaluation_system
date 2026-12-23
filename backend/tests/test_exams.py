@@ -49,3 +49,31 @@ def test_exam_crud_and_student_visibility(client):
     # Owning teacher deletes exam
     assert client.delete(f"/exams/{exam_id}", headers=auth_headers(t_tok)).status_code == 204
     assert client.get(f"/exams/{exam_id}", headers=auth_headers(t_tok)).status_code == 404
+
+
+def test_student_cannot_see_reference_answer_or_rubric(client):
+    t_tok, _ = register_and_token(client, full_name="Teacher S", email="ts@college.edu", role="teacher")
+    s_tok, _ = register_and_token(client, full_name="Student S", email="ss@college.edu", role="student")
+
+    exam = client.post("/exams", json=_exam_payload(), headers=auth_headers(t_tok)).json()
+    eid = exam["id"]
+    client.post(
+        "/questions",
+        json={
+            "exam_id": eid,
+            "question_number": "Q1",
+            "description": "What is DBMS?",
+            "max_marks": 10,
+            "reference_answer": "SECRET TEACHER ANSWER",
+            "evaluation_rubric": {"Definition": 5, "Features": 5},
+            "keywords": ["secret_kw"],
+        },
+        headers=auth_headers(t_tok),
+    )
+
+    t_exam = client.get(f"/exams/{eid}", headers=auth_headers(t_tok)).json()
+    s_exam = client.get(f"/exams/{eid}", headers=auth_headers(s_tok)).json()
+    assert t_exam["questions"][0]["reference_answer"] == "SECRET TEACHER ANSWER"
+    assert s_exam["questions"][0]["reference_answer"] == ""
+    assert s_exam["questions"][0]["evaluation_rubric"] == {}
+    assert s_exam["questions"][0]["keywords"] == []

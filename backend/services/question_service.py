@@ -1,16 +1,18 @@
-"""Question management service layer with rubric validation and total sync."""
+"""Question management service layer (normalized questions + reference_answers + rubrics)."""
 
 from __future__ import annotations
 
 import re
+import uuid
+from decimal import Decimal
 from typing import List
 
 from fastapi import HTTPException, status
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session, selectinload
 
-from backend.models.question import Question
-from backend.models.user import User
+from backend.models.pg_models import PgQuestion, PgReferenceAnswer, PgRubric, PgUser
 from backend.schemas.question import QuestionCreateRequest, QuestionUpdateRequest
 from backend.services.exam_service import (
     assert_exam_owner,
@@ -29,17 +31,17 @@ def _normalize_q_number(raw: str) -> str:
 
 def create_question(
     db: Session,
-    teacher: User,
+    teacher: PgUser,
     payload: QuestionCreateRequest,
-) -> Question:
+) -> PgQuestion:
     exam = get_exam_or_404(db, payload.exam_id)
     assert_exam_owner(exam, teacher)
 
     q_num = _normalize_q_number(payload.question_number)
     duplicate = db.scalar(
-        select(Question).where(
-            Question.exam_id == exam.id,
-            func.upper(Question.question_number) == q_num.upper(),
+        select(PgQuestion).where(
+            PgQuestion.examination_id == exam.id,
+            func.upper(PgQuestion.question_number) == q_num.upper(),
         )
     )
     if duplicate is not None:
@@ -53,36 +55,47 @@ def create_question(
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
 
-    question = Question(
-        exam_id=exam.id,
+    max_m = Decimal(str(round(float(payload.max_marks), 2)))
+    question = PgQuestion(
+        examination_id=exam.id,
         question_number=q_num,
-        description=payload.description.strip(),
-        max_marks=round(float(payload.max_marks), 2),
-        reference_answer=payload.reference_answer.strip(),
-        evaluation_rubric=rubric_dict,
+        question_text=payload.description.strip(),
+        maximum_marks=max_m,
         keywords=[k.strip() for k in payload.keywords if str(k).strip()],
         concepts=payload.concepts or [],
+        reference_answer=PgReferenceAnswer(reference_answer=payload.reference_answer.strip()),
+        rubric=PgRubric(rubric_data=rubric_dict, maximum_marks=max_m),
     )
     db.add(question)
     db.flush()
     recalculate_exam_totals(db, exam)
-    db.refresh(question)
-    return question
+    return get_question_or_404(db, question.id)
 
 
-def list_questions_for_exam(db: Session, exam_id: int) -> List[Question]:
+def list_questions_for_exam(db: Session, exam_id: uuid.UUID) -> List[PgQuestion]:
     get_exam_or_404(db, exam_id)
     return list(
         db.scalars(
-            select(Question)
-            .where(Question.exam_id == exam_id)
-            .order_by(Question.id.asc())
+            select(PgQuestion)
+            .options(
+                selectinload(PgQuestion.reference_answer),
+                selectinload(PgQuestion.rubric),
+            )
+            .where(PgQuestion.examination_id == exam_id)
+            .order_by(PgQuestion.created_at.asc())
         ).all()
     )
 
 
-def get_question_or_404(db: Session, question_id: int) -> Question:
-    q = db.get(Question, question_id)
+def get_question_or_404(db: Session, question_id: uuid.UUID) -> PgQuestion:
+    q = db.scalar(
+        select(PgQuestion)
+        .options(
+            selectinload(PgQuestion.reference_answer),
+            selectinload(PgQuestion.rubric),
+        )
+        .where(PgQuestion.id == question_id)
+    )
     if q is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -93,22 +106,22 @@ def get_question_or_404(db: Session, question_id: int) -> Question:
 
 def update_question(
     db: Session,
-    question_id: int,
-    teacher: User,
+    question_id: uuid.UUID,
+    teacher: PgUser,
     payload: QuestionUpdateRequest,
-) -> Question:
+) -> PgQuestion:
     question = get_question_or_404(db, question_id)
-    exam = get_exam_or_404(db, question.exam_id)
+    exam = get_exam_or_404(db, question.examination_id)
     assert_exam_owner(exam, teacher)
 
     if payload.question_number is not None:
         new_num = _normalize_q_number(payload.question_number)
         if new_num.upper() != question.question_number.upper():
             clash = db.scalar(
-                select(Question).where(
-                    Question.exam_id == exam.id,
-                    func.upper(Question.question_number) == new_num.upper(),
-                    Question.id != question.id,
+                select(PgQuestion).where(
+                    PgQuestion.examination_id == exam.id,
+                    func.upper(PgQuestion.question_number) == new_num.upper(),
+                    PgQuestion.id != question.id,
                 )
             )
             if clash is not None:
@@ -118,23 +131,30 @@ def update_question(
                 )
             question.question_number = new_num
 
-    new_max = float(payload.max_marks) if payload.max_marks is not None else float(question.max_marks)
-    rubric_input = (
-        payload.evaluation_rubric
-        if payload.evaluation_rubric is not None
-        else question.evaluation_rubric
-    )
+    new_max = float(payload.max_marks) if payload.max_marks is not None else float(question.maximum_marks)
+    current_rubric = question.rubric.rubric_data if question.rubric else {}
+    rubric_input = payload.evaluation_rubric if payload.evaluation_rubric is not None else current_rubric
+
     if payload.max_marks is not None or payload.evaluation_rubric is not None:
         try:
-            question.evaluation_rubric = normalize_rubric_to_dict(rubric_input, new_max)
+            normalized_rubric = normalize_rubric_to_dict(rubric_input, new_max)
         except ValueError as exc:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
-        question.max_marks = round(new_max, 2)
+        max_m = Decimal(str(round(new_max, 2)))
+        question.maximum_marks = max_m
+        if question.rubric is not None:
+            question.rubric.rubric_data = normalized_rubric
+            question.rubric.maximum_marks = max_m
+        else:
+            question.rubric = PgRubric(rubric_data=normalized_rubric, maximum_marks=max_m)
 
     if payload.description is not None:
-        question.description = payload.description.strip()
+        question.question_text = payload.description.strip()
     if payload.reference_answer is not None:
-        question.reference_answer = payload.reference_answer.strip()
+        if question.reference_answer is not None:
+            question.reference_answer.reference_answer = payload.reference_answer.strip()
+        else:
+            question.reference_answer = PgReferenceAnswer(reference_answer=payload.reference_answer.strip())
     if payload.keywords is not None:
         question.keywords = [k.strip() for k in payload.keywords if str(k).strip()]
     if payload.concepts is not None:
@@ -142,14 +162,23 @@ def update_question(
 
     db.flush()
     recalculate_exam_totals(db, exam)
-    db.refresh(question)
-    return question
+    return get_question_or_404(db, question.id)
 
 
-def delete_question(db: Session, question_id: int, teacher: User) -> None:
+def delete_question(db: Session, question_id: uuid.UUID, teacher: PgUser) -> None:
     question = get_question_or_404(db, question_id)
-    exam = get_exam_or_404(db, question.exam_id)
+    exam = get_exam_or_404(db, question.examination_id)
     assert_exam_owner(exam, teacher)
-    db.delete(question)
-    db.flush()
-    recalculate_exam_totals(db, exam)
+    try:
+        db.delete(question)
+        db.flush()
+        recalculate_exam_totals(db, exam)
+    except IntegrityError as exc:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=(
+                "Cannot delete this question because student extracted answers or "
+                "evaluations reference it."
+            ),
+        ) from exc

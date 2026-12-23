@@ -23,9 +23,11 @@ models/*
 !models/.gitkeep
 
 # Backend runtime artifacts & secrets
+.env
 backend/.env
 backend/*.db
 backend/*.db-journal
+backend/backups/
 backend/uploads/*
 !backend/uploads/.gitkeep
 frontend/.env

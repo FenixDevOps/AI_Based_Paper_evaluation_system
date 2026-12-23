@@ -1,21 +1,22 @@
-"""Pydantic schemas for Evaluation workflow and Result Management APIs."""
+"""Pydantic schemas for Evaluation workflow and Result Management APIs (UUID-ready)."""
 
 from __future__ import annotations
 
+import uuid
 from datetime import datetime
 from typing import Any, Dict, List, Optional
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, Field
 
 
 class EvaluateRequest(BaseModel):
-    submission_id: int = Field(..., ge=1)
+    submission_id: uuid.UUID
     force_ocr: bool = Field(default=False)
     dpi: int = Field(default=200, ge=72, le=600)
 
 
 class QuestionMarkUpdate(BaseModel):
-    question_id: int = Field(..., ge=1)
+    question_id: uuid.UUID
     awarded_marks: float = Field(..., ge=0.0)
     teacher_note: Optional[str] = Field(default="", max_length=2000)
 
@@ -30,14 +31,12 @@ class ResultUpdateRequest(BaseModel):
 
 
 class ResultResponse(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
-    id: int
-    submission_id: int
-    student_id: int
+    id: uuid.UUID
+    submission_id: uuid.UUID
+    student_id: uuid.UUID
     student_name: str
     student_roll: str
-    exam_id: int
+    exam_id: uuid.UUID
     exam_title: str
     subject: str
     file_name: str
@@ -58,7 +57,8 @@ class ResultResponse(BaseModel):
     evaluation_confidence: Optional[float]
     requires_manual_review: bool
     manual_review_reasons: List[str]
-    modified_by_teacher_id: Optional[int]
+    modified_by_teacher_id: Optional[uuid.UUID]
+    approved_at: Optional[datetime] = None
     audit_history: List[Dict[str, Any]]
     created_at: datetime
     updated_at: datetime

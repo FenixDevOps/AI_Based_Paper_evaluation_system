@@ -1,4 +1,4 @@
-"""Authentication and profile routes."""
+"""Authentication and profile routes (UUID-ready)."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 
 from backend.database import get_db
-from backend.models.user import User
+from backend.models.pg_models import PgUser
 from backend.schemas.auth import (
     LoginRequest,
     RegisterRequest,
@@ -37,7 +37,7 @@ def login(payload: LoginRequest, db: Session = Depends(get_db)) -> TokenResponse
 
 
 @router.get("/me", response_model=UserResponse)
-def read_current_user(current_user: User = Depends(get_current_user)) -> UserResponse:
+def read_current_user(current_user: PgUser = Depends(get_current_user)) -> UserResponse:
     """Return the authenticated user's profile (never exposes password hash)."""
     return UserResponse.model_validate(current_user)
 
@@ -45,7 +45,7 @@ def read_current_user(current_user: User = Depends(get_current_user)) -> UserRes
 @router.put("/profile", response_model=UserResponse)
 def edit_profile(
     payload: UpdateProfileRequest,
-    current_user: User = Depends(get_current_user),
+    current_user: PgUser = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> UserResponse:
     """Update authenticated user's full name, email, or institution."""

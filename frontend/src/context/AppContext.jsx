@@ -110,7 +110,11 @@ export function AppProvider({ children }) {
         .filter((s) => !resultBySubmissionId.has(s.id))
         .map(mapPendingSubmission);
 
-      setSubmissions([...mappedResults, ...pendingMapped].sort((a, b) => Number(b.id) - Number(a.id)));
+      setSubmissions(
+        [...mappedResults, ...pendingMapped].sort((a, b) =>
+          String(b.submittedAt || '').localeCompare(String(a.submittedAt || ''))
+        )
+      );
 
       if (current.role === 'teacher' && responses[3]?.data) {
         setAnalytics(responses[3].data);
@@ -333,7 +337,7 @@ export function AppProvider({ children }) {
           rubricObj[r.criterion.trim()] = Number(r.maxMarks);
         });
         const { data } = await apiClient.post('/questions', {
-          exam_id: Number(examId),
+          exam_id: String(examId),
           question_number: questionData.number.trim(),
           description: questionData.text.trim(),
           max_marks: Number(questionData.maxMarks),
@@ -464,7 +468,7 @@ export function AppProvider({ children }) {
     async (submissionId, { forceOcr = false } = {}) => {
       try {
         const { data } = await apiClient.post('/evaluate', {
-          submission_id: Number(submissionId),
+          submission_id: String(submissionId),
           force_ocr: forceOcr,
         });
         const mapped = mapResultToSubmission(data);
@@ -505,7 +509,7 @@ export function AppProvider({ children }) {
       try {
         const { data } = await apiClient.put(`/results/${target.resultId}`, {
           question_marks: evaluations.map((e) => ({
-            question_id: Number(e.questionId),
+            question_id: String(e.questionId),
             awarded_marks: Number(e.awardedMarks),
             teacher_note: e.teacherNote || '',
           })),

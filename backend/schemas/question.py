@@ -1,15 +1,16 @@
-"""Pydantic schemas for Question Management APIs."""
+"""Pydantic schemas for Question Management APIs (UUID-ready, normalized)."""
 
 from __future__ import annotations
 
+import uuid
 from datetime import datetime
 from typing import Any, Dict, List, Optional, Union
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, Field
 
 
 class QuestionCreateRequest(BaseModel):
-    exam_id: int = Field(..., ge=1)
+    exam_id: uuid.UUID
     question_number: str = Field(..., min_length=1, max_length=24)
     description: str = Field(..., min_length=3, max_length=4000)
     max_marks: float = Field(..., gt=0.0, le=200.0)
@@ -30,10 +31,8 @@ class QuestionUpdateRequest(BaseModel):
 
 
 class QuestionResponse(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
-    id: int
-    exam_id: int
+    id: uuid.UUID
+    exam_id: uuid.UUID
     question_number: str
     description: str
     max_marks: float

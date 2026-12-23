@@ -1,7 +1,8 @@
-"""Password hashing (bcrypt) and JWT authentication dependencies."""
+"""Password hashing (bcrypt) and JWT authentication dependencies (UUID-ready)."""
 
 from __future__ import annotations
 
+import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 
@@ -13,7 +14,7 @@ from sqlalchemy.orm import Session
 
 from backend.config import get_settings
 from backend.database import get_db
-from backend.models.user import User
+from backend.models.pg_models import PgUser
 
 _bearer_scheme = HTTPBearer(auto_error=False)
 
@@ -37,7 +38,7 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
 
 
 def create_access_token(
-    user_id: int,
+    user_id: uuid.UUID | str,
     role: str,
     expires_minutes: Optional[int] = None,
 ) -> str:
@@ -86,8 +87,8 @@ def decode_access_token(token: str) -> dict:
 def get_current_user(
     credentials: Optional[HTTPAuthorizationCredentials] = Depends(_bearer_scheme),
     db: Session = Depends(get_db),
-) -> User:
-    """FastAPI dependency returning the authenticated User from Bearer JWT."""
+) -> PgUser:
+    """FastAPI dependency returning the authenticated active PgUser from Bearer JWT."""
     if credentials is None or credentials.scheme.lower() != "bearer":
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -96,21 +97,29 @@ def get_current_user(
         )
     payload = decode_access_token(credentials.credentials)
     sub = payload.get("sub")
-    if not sub or not str(sub).isdigit():
+    if not sub:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid token subject.",
         )
-    user = db.get(User, int(sub))
-    if user is None:
+    try:
+        user_uuid = uuid.UUID(str(sub))
+    except ValueError as exc:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="User account not found.",
+            detail="Invalid token subject.",
+        ) from exc
+
+    user = db.get(PgUser, user_uuid)
+    if user is None or not user.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="User account not found or inactive.",
         )
     return user
 
 
-def require_teacher(current_user: User = Depends(get_current_user)) -> User:
+def require_teacher(current_user: PgUser = Depends(get_current_user)) -> PgUser:
     """Allow access only to authenticated teachers."""
     if current_user.role != "teacher":
         raise HTTPException(
@@ -120,7 +129,7 @@ def require_teacher(current_user: User = Depends(get_current_user)) -> User:
     return current_user
 
 
-def require_student(current_user: User = Depends(get_current_user)) -> User:
+def require_student(current_user: PgUser = Depends(get_current_user)) -> PgUser:
     """Allow access only to authenticated students."""
     if current_user.role != "student":
         raise HTTPException(

@@ -1,13 +1,13 @@
-"""Authentication and user profile service layer."""
+"""Authentication and user profile service layer (Supabase PostgreSQL UUID)."""
 
 from __future__ import annotations
 
 from fastapi import HTTPException, status
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from backend.config import get_settings
-from backend.models.user import User
+from backend.models.pg_models import PgUser
 from backend.schemas.auth import (
     LoginRequest,
     RegisterRequest,
@@ -26,7 +26,7 @@ def register_user(db: Session, payload: RegisterRequest) -> TokenResponse:
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
 
-    existing = db.scalar(select(User).where(User.email == email))
+    existing = db.scalar(select(PgUser).where(PgUser.email == email))
     if existing is not None:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
@@ -36,16 +36,17 @@ def register_user(db: Session, payload: RegisterRequest) -> TokenResponse:
     identifier = (payload.identifier or "").strip()
     if not identifier:
         prefix = "FAC" if role == "teacher" else "STU"
-        count = db.query(User).filter(User.role == role).count() + 1
+        count = int(db.scalar(select(func.count(PgUser.id)).where(PgUser.role == role)) or 0) + 1
         identifier = f"{prefix}-{count:03d}"
 
-    user = User(
+    user = PgUser(
         full_name=payload.full_name.strip(),
         email=email,
         password_hash=hash_password(payload.password),
         role=role,
         institution=payload.institution.strip(),
         identifier=identifier,
+        is_active=True,
     )
     db.add(user)
     db.commit()
@@ -69,8 +70,8 @@ def authenticate_user(db: Session, payload: LoginRequest) -> TokenResponse:
             detail="Invalid email or password.",
         ) from exc
 
-    user = db.scalar(select(User).where(User.email == email))
-    if user is None or not verify_password(payload.password, user.password_hash):
+    user = db.scalar(select(PgUser).where(PgUser.email == email))
+    if user is None or not user.is_active or not verify_password(payload.password, user.password_hash):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid email or password.",
@@ -85,7 +86,7 @@ def authenticate_user(db: Session, payload: LoginRequest) -> TokenResponse:
     )
 
 
-def update_user_profile(db: Session, user: User, payload: UpdateProfileRequest) -> User:
+def update_user_profile(db: Session, user: PgUser, payload: UpdateProfileRequest) -> PgUser:
     if payload.full_name is not None:
         user.full_name = payload.full_name.strip()
     if payload.institution is not None:
@@ -96,7 +97,7 @@ def update_user_profile(db: Session, user: User, payload: UpdateProfileRequest) 
         except ValueError as exc:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
         if new_email != user.email:
-            clash = db.scalar(select(User).where(User.email == new_email))
+            clash = db.scalar(select(PgUser).where(PgUser.email == new_email))
             if clash is not None:
                 raise HTTPException(
                     status_code=status.HTTP_409_CONFLICT,

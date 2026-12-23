@@ -145,3 +145,7 @@ def test_full_real_ocr_and_ai_evaluation_and_teacher_modification(client):
         headers=auth_headers(t_tok),
     )
     assert bad_mod.status_code == 400
+
+    # 8. ON DELETE RESTRICT prevents deleting exam with evaluation history (HTTP 409)
+    del_resp = client.delete(f"/exams/{eid}", headers=auth_headers(t_tok))
+    assert del_resp.status_code == 409

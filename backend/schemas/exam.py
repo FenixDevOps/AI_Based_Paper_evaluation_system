@@ -1,11 +1,12 @@
-"""Pydantic schemas for Examination CRUD APIs."""
+"""Pydantic schemas for Examination CRUD APIs (UUID-ready)."""
 
 from __future__ import annotations
 
+import uuid
 from datetime import datetime
 from typing import List, Optional
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, Field
 
 from backend.schemas.question import QuestionResponse
 
@@ -41,10 +42,8 @@ class ExamUpdateRequest(BaseModel):
 
 
 class ExamResponse(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
-    id: int
-    teacher_id: int
+    id: uuid.UUID
+    teacher_id: uuid.UUID
     code: str
     title: str
     subject: str

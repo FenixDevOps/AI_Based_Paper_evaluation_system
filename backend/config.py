@@ -26,8 +26,19 @@ class Settings(BaseSettings):
     app_env: str = "development"
     debug: bool = True
 
-    # Database: SQLite for local dev, PostgreSQL compatible via env var
+    # Supabase Configuration (credentials loaded strictly from environment / .env)
+    supabase_url: str = ""
+    supabase_anon_key: str = ""
+    supabase_service_role_key: str = ""
+    supabase_storage_bucket: str = "answer-sheets"
+
+    # Database: SQLite fallback locally; Supabase PostgreSQL via DATABASE_URL env var
     database_url: str = f"sqlite:///{(BACKEND_DIR / 'gradelens.db').as_posix()}"
+    db_pool_size: int = 5
+    db_max_overflow: int = 5
+    db_pool_timeout_seconds: int = 30
+    db_pool_recycle_seconds: int = 1800
+    db_connect_timeout_seconds: int = 10
 
     # JWT Security
     jwt_secret_key: str = ""
@@ -83,6 +94,14 @@ class Settings(BaseSettings):
             p = (BACKEND_DIR / p).resolve()
         p.mkdir(parents=True, exist_ok=True)
         return p
+
+    @property
+    def is_postgres(self) -> bool:
+        return self.database_url.startswith(("postgresql://", "postgresql+"))
+
+    @property
+    def has_supabase_config(self) -> bool:
+        return bool(self.supabase_url.strip() and self.supabase_service_role_key.strip())
 
     @property
     def max_upload_size_bytes(self) -> int:

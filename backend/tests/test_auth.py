@@ -70,3 +70,13 @@ def test_invalid_role_rejected(client):
         },
     )
     assert resp.status_code == 400
+
+
+def test_expired_jwt_rejected(client):
+    from backend.utils.security import create_access_token
+
+    _, user = register_and_token(client, full_name="Expiry Test", email="exp@college.edu", role="student")
+    expired_token = create_access_token(user_id=user["id"], role=user["role"], expires_minutes=-5)
+    resp = client.get("/me", headers=auth_headers(expired_token))
+    assert resp.status_code == 401
+    assert "expired" in resp.json()["detail"].lower()

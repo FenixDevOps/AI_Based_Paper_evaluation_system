@@ -1,4 +1,4 @@
-"""Shared pytest fixtures providing an isolated SQLite database and upload dir."""
+"""Shared pytest fixtures providing an isolated 10-table UUID SQLite DB and temp upload dir."""
 
 from __future__ import annotations
 
@@ -14,24 +14,20 @@ from sqlalchemy.orm import Session, sessionmaker
 # Ensure test JWT secret is set before importing backend app
 os.environ.setdefault("JWT_SECRET_KEY", "test-only-ephemeral-secret-for-pytest-suite-123456")
 
+import backend.main as backend_main
+import backend.services.upload_service as upload_svc
 from backend.config import get_settings
-from backend.database import Base, get_db
-from backend.main import app
+from backend.database import get_db
+from backend.models.pg_models import PgBase
 
 
 @pytest.fixture()
-def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Generator[TestClient, None, None]:
+def test_engine(tmp_path: Path):
     db_file = tmp_path / "test_gradelens.db"
-    upload_dir = tmp_path / "uploads"
-    upload_dir.mkdir(parents=True, exist_ok=True)
-
-    settings = get_settings()
-    monkeypatch.setattr(settings, "upload_dir", str(upload_dir))
-    monkeypatch.setattr(settings, "max_upload_size_mb", 1)
-
     engine = create_engine(
         f"sqlite:///{db_file.as_posix()}",
         connect_args={"check_same_thread": False},
+        future=True,
     )
 
     @event.listens_for(engine, "connect")
@@ -40,21 +36,45 @@ def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Generator[TestCli
         cur.execute("PRAGMA foreign_keys=ON")
         cur.close()
 
-    TestSession = sessionmaker(autocommit=False, autoflush=False, bind=engine)
-    Base.metadata.create_all(bind=engine)
+    PgBase.metadata.create_all(bind=engine)
+    yield engine
+    engine.dispose()
+
+
+@pytest.fixture()
+def client(
+    tmp_path: Path,
+    test_engine,
+    monkeypatch: pytest.MonkeyPatch,
+) -> Generator[TestClient, None, None]:
+    upload_dir = tmp_path / "uploads"
+    upload_dir.mkdir(parents=True, exist_ok=True)
+
+    settings = get_settings()
+    monkeypatch.setattr(settings, "upload_dir", str(upload_dir))
+    monkeypatch.setattr(settings, "max_upload_size_mb", 1)
+    # Keep unit tests strictly isolated from live Supabase PostgreSQL / Storage
+    monkeypatch.setattr(upload_svc, "use_supabase_storage", lambda: False)
+    monkeypatch.setattr(backend_main, "init_db", lambda: None)
+
+    TestSession = sessionmaker(
+        autocommit=False, autoflush=False, expire_on_commit=False, bind=test_engine
+    )
 
     def _override_get_db() -> Generator[Session, None, None]:
         db = TestSession()
         try:
             yield db
+        except Exception:
+            db.rollback()
+            raise
         finally:
             db.close()
 
-    app.dependency_overrides[get_db] = _override_get_db
-    with TestClient(app) as tc:
+    backend_main.app.dependency_overrides[get_db] = _override_get_db
+    with TestClient(backend_main.app) as tc:
         yield tc
-    app.dependency_overrides.clear()
-    engine.dispose()
+    backend_main.app.dependency_overrides.clear()
 
 
 def auth_headers(token: str) -> dict[str, str]:
