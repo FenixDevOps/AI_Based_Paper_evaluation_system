@@ -59,21 +59,23 @@ def _is_unreadable_text(text: str) -> bool:
 
 
 def _derive_proxy_concepts(reference_answer: str) -> List[Dict[str, object]]:
-    """Derive reference concept clauses when teacher provides no concept list."""
+    """Derive clean reference concept clauses when teacher provides no concept list."""
     prep = preprocess_text(reference_answer)
     if prep.is_empty:
         return []
     concepts: List[Dict[str, object]] = []
-    for idx, sentence in enumerate(prep.sentences, start=1):
-        label = sentence.strip()
-        if len(label) > 65:
-            label = label[:62].rsplit(" ", 1)[0] + "..."
-        concepts.append(
-            {
-                "name": f"Key point {idx}: {label}",
-                "description": sentence,
-            }
-        )
+    for sentence in prep.sentences:
+        # Split long multi-clause sentences on semicolons for finer concept coverage
+        sub_clauses = [c.strip() for c in sentence.split(";") if len(c.strip().split()) >= 2]
+        if not sub_clauses:
+            sub_clauses = [sentence.strip()]
+        for clause in sub_clauses:
+            concepts.append(
+                {
+                    "name": clause,
+                    "description": clause,
+                }
+            )
     return concepts
 
 
@@ -294,6 +296,7 @@ def evaluate_answer(
         keywords=active_keywords,
         custom_synonyms=custom_synonyms,
         config=cfg.keyword,
+        reference_answer=reference_answer,
     )
 
     # STEP 4: Concept-based evaluation

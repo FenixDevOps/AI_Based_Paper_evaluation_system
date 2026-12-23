@@ -568,6 +568,7 @@ def calculate_marks(
         and keyword_result.weighted_coverage == 0.0
         and concept_result.total_unique_concepts > 0
         and global_concept_score < cfg.low_concept_threshold
+        and (ref_prep.word_count >= 15 or sem_score < 0.45)
     )
     if zero_kw_low_concept:
         penalties.append(

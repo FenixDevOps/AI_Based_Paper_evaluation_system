@@ -305,3 +305,24 @@ Generated files:
 4. **Domain Synonyms:** Built-in synonyms cover common academic and CS terminology; specialized subjects (physics, chemistry, law, medicine) benefit from supplying teacher-defined `aliases` and `custom_synonyms`.
 5. **No Mathematical Equivalence Solver:** Mathematical tokens such as `O(1)` and `a^2 + b^2 = c^2` are preserved during preprocessing, but symbolic algebraic equivalence checking is out of scope for Phase 1.
 6. **Rule-Based Feedback:** Feedback is transparent and grounded without hallucinations, though less stylistically varied than generative models.
+
+
+---
+
+## 13. Phase 2 — AI Accuracy Testing (Completed)
+
+See the full methodology, tables, paraphrase consistency suite, 4-model comparison, error analysis, and readiness assessment in [PHASE2_REPORT.md](PHASE2_REPORT.md).
+
+- **Datasets:** 200-answer B.Tech CSE rubric dataset (`datasets/phase2_rubric_dataset.json`, 120 dev / 80 held-out test, tagged as `synthetic_rubric_reference` with exportable [datasets/human_grading_sheet.csv](datasets/human_grading_sheet.csv)) + 300-answer real human-graded Mohler ASAG CS benchmark (`datasets/mohler_stratified_300.json`, CC-BY-4.0, two independent human judges).
+- **Latest `pytest` Suite:** **79 passed, 0 failed** (`python -m pytest -v`).
+- **Final `v3` Results (`all-MiniLM-L6-v2` default vs. Phase 1 baseline):**
+  - Rubric All (200): MAE `1.3388` → **`0.9675`**, QWK `0.8023` → **`0.9038`**, Held-Out Test MAE `1.5716` → **`0.9286`**
+  - Paraphrase Consistency (100 pairs): MAD `1.6440` → **`0.9134`**, MaxDiff `7.08` → **`3.49`**
+  - Mohler Real Human (300, 0–5 scale): Pearson `0.5269` → **`0.5963`** (human-vs-human ceiling: `0.5927`), Spearman `0.5758` → **`0.6271`**, QWK `0.2796` → **`0.3845`**
+- **Faster alternative:** `sentence-transformers/paraphrase-MiniLM-L3-v2` (~61 MB) achieved Rubric MAE **`0.8351`** / QWK **`0.9253`** (`Mohler r=0.5806`).
+
+```powershell
+python run_phase2.py --mode baseline --tag v3_all-MiniLM-L6-v2 --model sentence-transformers/all-MiniLM-L6-v2
+python run_phase2.py --mode models --tag v2
+python run_phase2.py --mode baseline --tag human_verified --human-sheet datasets/human_grading_sheet.csv
+```

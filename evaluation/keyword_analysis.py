@@ -180,15 +180,30 @@ def _match_multiword_synonym_phrase(
     return None
 
 
-def _detect_keyword_only_style(preprocessed: PreprocessedText) -> bool:
+def _detect_keyword_only_style(
+    preprocessed: PreprocessedText,
+    reference_word_count: Optional[int] = None,
+) -> bool:
     """Detect answers written mainly as a list of keywords without explanation."""
     if preprocessed.is_empty:
+        return False
+
+    # Short factual answers whose reference itself is a brief list (e.g. "enqueue and dequeue")
+    # should not be penalized as keyword-only style.
+    if reference_word_count is not None and reference_word_count <= 7:
         return False
 
     text = preprocessed.normalized_lower
     tokens = preprocessed.tokens
     if not tokens:
         return False
+
+    # Multi-sentence prose answers are NOT bare keyword lists.
+    sentences = [s for s in preprocessed.sentences if s.strip()]
+    if len(sentences) >= 2:
+        avg_words_per_sent = preprocessed.word_count / len(sentences)
+        if avg_words_per_sent >= 6.0 and "." in text:
+            return False
 
     # Indicators of actual sentence/explanatory structure
     explanatory_verbs = {
@@ -198,6 +213,18 @@ def _detect_keyword_only_style(preprocessed: PreprocessedText) -> bool:
         "organizes", "handles", "executes", "consists", "contains", "prevents",
         "reduces", "maintains", "defines", "because", "therefore", "when",
         "where", "which", "that", "through", "such", "example",
+        "describe", "explain", "compare", "protect", "extend", "extends",
+        "show", "shows", "require", "requires", "achieve", "achieves",
+        "follow", "follows", "operate", "operates", "run", "runs", "take",
+        "takes", "split", "splits", "remove", "removes", "store", "save",
+        "saves", "fetch", "add", "adds", "delete", "deletes", "send", "sends",
+        "receive", "keep", "keeps", "check", "checks", "narrow", "narrows",
+        "consider", "include", "includes", "represent", "represents",
+        "depend", "depends", "restrict", "restricts", "guarantee", "guarantees",
+        "avoid", "avoids", "hide", "hides", "reuse", "reuses", "share", "shares",
+        "divide", "divides", "discard", "discards", "encrypt", "encrypts",
+        "decrypt", "decrypts", "eliminate", "eliminates", "minimize", "minimizes",
+        "improve", "improves", "use", "uses", "test", "tests", "apply", "applies",
     }
     verb_count = sum(1 for t in tokens if t in explanatory_verbs)
     comma_count = text.count(",") + text.count(";") + text.count("\n")
@@ -388,6 +415,7 @@ def analyze_keywords(
     keywords: Sequence[str],
     custom_synonyms: Optional[Dict[str, Sequence[str]]] = None,
     config: Optional[KeywordConfig] = None,
+    reference_answer: Optional[str] = None,
 ) -> KeywordAnalysisResult:
     """Analyze target keyword presence, variations, synonyms, and coverage.
 
@@ -396,6 +424,8 @@ def analyze_keywords(
         keywords: Target keywords or key phrases defined by the teacher.
         custom_synonyms: Optional extra synonym mappings ``{term: [syn1, ...]}``.
         config: Optional ``KeywordConfig`` overriding default matching settings.
+        reference_answer: Optional reference answer used to avoid flagging brief
+            list-style factual answers as keyword-only.
 
     Returns:
         ``KeywordAnalysisResult`` with matched/missing lists, coverage ratio,
@@ -404,6 +434,7 @@ def analyze_keywords(
     cfg = config or KeywordConfig()
     unique_keywords, duplicates = _deduplicate_keywords(keywords)
     preprocessed = preprocess_text(student_answer)
+    ref_word_count = preprocess_text(reference_answer).word_count if reference_answer else None
     synonym_map = _build_synonym_map(custom_synonyms)
 
     if not unique_keywords:
@@ -412,7 +443,7 @@ def analyze_keywords(
             coverage=0.0,
             weighted_coverage=0.0,
             total_unique_keywords=0,
-            is_keyword_only_style=_detect_keyword_only_style(preprocessed),
+            is_keyword_only_style=_detect_keyword_only_style(preprocessed, ref_word_count),
         )
 
     if preprocessed.is_empty:
@@ -493,6 +524,6 @@ def analyze_keywords(
         coverage=round(coverage, 4),
         weighted_coverage=round(weighted_coverage, 4),
         total_unique_keywords=n,
-        is_keyword_only_style=_detect_keyword_only_style(preprocessed),
+        is_keyword_only_style=_detect_keyword_only_style(preprocessed, ref_word_count),
         details=details,
     )

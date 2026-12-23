@@ -191,10 +191,14 @@ def _concept_lexical_score(
     sentence_prep: PreprocessedText,
     shared_tokens: Set[str],
     config: ConceptConfig,
+    use_synonyms: bool = True,
 ) -> Tuple[float, List[str], int]:
     """Compute guarded lexical/synonym overlap between concept query and sentence.
 
     Prevents single generic/shared word overlaps from inflating concept scores.
+    When ``use_synonyms`` is False (used for short aliases), matches exact and
+    stemmed forms only to prevent cross-domain synonym collisions such as
+    ``access control`` matching ``retrieve`` + ``manage``.
     Returns ``(lexical_score, matched_terms, matched_distinct_count)``.
     """
     q_tokens = query_prep.content_tokens
@@ -221,7 +225,7 @@ def _concept_lexical_score(
             is_hit = True
         elif len(qstem) >= 3 and qstem in s_stems:
             is_hit = True
-        else:
+        elif use_synonyms:
             syns = SYNONYM_LOOKUP.get(tok, frozenset())
             if not syns and qstem in SYNONYM_LOOKUP:
                 syns = SYNONYM_LOOKUP[qstem]
@@ -278,7 +282,30 @@ def _detect_pair_contradiction(
 
     # Core claim-negation tokens (exclude qualifying prepositions like "without"
     # so phrases such as "views the top element without removing it" do not flip polarity).
-    claim_negations = NEGATION_TOKENS - {"without", "unlike", "except"}
+    claim_negations = NEGATION_TOKENS - {"without", "unlike", "except", "lack", "lacks", "lacking"}
+    # Words expressing removal/absence of an undesirable property
+    # (so "no repeating groups" agrees with "without multi-valued cells" or "removes partial dependencies").
+    prevent_or_remove_words = {
+        "avoid", "avoids", "reduce", "reduces", "eliminate", "eliminates",
+        "remove", "removes", "forbid", "forbids", "disable", "disables",
+        "free", "without", "no", "not", "never", "neither", "nor", "none",
+        "lack", "lacks", "drop", "drops", "clear", "clears", "minimize",
+        "minimizes", "skip", "skips", "single", "indivisible", "atomic",
+    }
+    conditional_words = {"unless", "otherwise", "without", "if"}
+    all_ref_tokens = set(reference_prep.tokens)
+    all_stu_tokens = set(student_prep.tokens)
+
+    # Identify contrastive antonym pairs where BOTH terms appear in the reference
+    # (e.g., comparison questions like "TCP is slower while UDP is faster" or
+    # "public key vs private key"). Never flag those as contradictions.
+    contrastive_skip: Set[Tuple[str, str]] = set()
+    for a, b in ANTONYM_PAIRS:
+        if (a in all_ref_tokens and b in all_ref_tokens) or (
+            a in all_stu_tokens and b in all_stu_tokens
+        ):
+            contrastive_skip.add((a, b))
+            contrastive_skip.add((b, a))
 
     for rs in ref_sentences:
         r_content = set(rs.content_tokens) - NEGATION_TOKENS
@@ -288,6 +315,7 @@ def _detect_pair_contradiction(
         r_claim_negs = [t for t in rs.tokens if t in claim_negations]
         r_has_neg = len(r_claim_negs) > 0
         r_tokens = set(rs.tokens)
+        r_is_prevent = bool(r_tokens & prevent_or_remove_words)
 
         for ss in stu_sentences:
             s_content = set(ss.content_tokens) - NEGATION_TOKENS
@@ -297,6 +325,8 @@ def _detect_pair_contradiction(
             s_claim_negs = [t for t in ss.tokens if t in claim_negations]
             s_has_neg = len(s_claim_negs) > 0
             s_tokens = set(ss.tokens)
+            s_is_prevent = bool(s_tokens & prevent_or_remove_words)
+            s_is_conditional = bool(s_tokens & conditional_words)
 
             overlap_stems = r_stems & s_stems
             # Need meaningful shared topic (>= 2 shared content stems, or >=1 for short refs)
@@ -306,8 +336,11 @@ def _detect_pair_contradiction(
 
             # 1. Negation polarity flip on closely matching claim
             overlap_ratio = len(overlap_stems) / max(1, min(len(r_stems), len(s_stems)))
-            if r_has_neg != s_has_neg and overlap_ratio >= 0.50:
-                if s_has_neg and not r_has_neg:
+            if r_has_neg != s_has_neg and overlap_ratio >= 0.55:
+                # Skip when both sentences express prevention/absence/removal (e.g. "no repeating groups" vs "without multi-valued cells")
+                if r_is_prevent and s_is_prevent:
+                    pass
+                elif s_has_neg and not r_has_neg and not r_is_prevent and not s_is_conditional:
                     # Verify a claim-negation token is close to a shared topic word (within 4 tokens)
                     neg_indices = [i for i, t in enumerate(ss.tokens) if t in claim_negations]
                     shared_indices = [
@@ -318,29 +351,25 @@ def _detect_pair_contradiction(
                         for ni in neg_indices
                         for si in shared_indices
                     ):
-                        # Ignore phrases like "no redundancy" when reference affirms "prevent/avoid/reduce"
-                        affirm_prevent = r_tokens & {
-                            "prevent", "prevents", "avoid", "avoids", "reduce",
-                            "reduces", "eliminate", "eliminates", "protect", "protects",
-                        }
-                        if not affirm_prevent:
-                            neg_word = s_claim_negs[0]
-                            return (
-                                True,
-                                f"Negation flip detected ('{neg_word}') against reference statement: '{rs.semantic_text}'",
-                            )
-                elif r_has_neg and not s_has_neg and overlap_ratio >= 0.60:
+                        neg_word = s_claim_negs[0]
+                        return (
+                            True,
+                            f"Negation flip detected ('{neg_word}') against reference statement: '{rs.semantic_text}'",
+                        )
+                elif r_has_neg and not s_has_neg and not s_is_prevent and overlap_ratio >= 0.65:
                     return (
                         True,
                         f"Student statement omits negation present in reference: '{rs.semantic_text}'",
                     )
 
-            # 2. Explicit antonym swap on same topic
+            # 2. Explicit antonym swap on same topic (skipping contrastive pairs present in both sides)
             for rtok in r_tokens:
                 ants = antonym_map.get(rtok)
                 if not ants:
                     continue
                 for ant in ants:
+                    if (rtok, ant) in contrastive_skip:
+                        continue
                     if ant in s_tokens and rtok not in s_tokens:
                         # Guard: if student negated the antonym (e.g., "not low-level" vs "high-level"),
                         # that agrees rather than contradicts.
@@ -442,8 +471,15 @@ def evaluate_concepts(
     if not sentence_preps:
         sentence_preps = [stu_prep]
 
-    # Candidate evidence units: each sentence, plus full answer for multi-sentence synthesis
-    candidate_texts = [sp.semantic_text for sp in sentence_preps]
+    # Add adjacent 2-sentence sliding windows so concepts spanning two consecutive
+    # sentences (e.g. "peek views top. Operations run in O(1).") can be matched coherently.
+    window_preps: List[PreprocessedText] = list(sentence_preps)
+    if len(sentence_preps) >= 2:
+        for i in range(len(sentence_preps) - 1):
+            pair_text = f"{sentence_preps[i].semantic_text} {sentence_preps[i + 1].semantic_text}"
+            window_preps.append(preprocess_text(pair_text))
+
+    candidate_texts = [sp.semantic_text for sp in window_preps]
     # Also identify shared modifier words across concept names (e.g. "data")
     name_token_freq: Counter[str] = Counter()
     for c in unique_concepts:
@@ -458,10 +494,17 @@ def evaluate_concepts(
     # Build flat list of all query variants for a single batched embedding call
     all_queries: List[str] = []
     query_spans: List[Tuple[int, int]] = []
+    # Track which query indices are aliases (distinct from primary name/description)
+    query_is_alias: List[bool] = []
     for c in unique_concepts:
         qlist = c.query_texts()
+        desc_queries = {c.name.lower()}
+        if c.description.strip():
+            desc_queries.add(f"{c.name}: {c.description.strip()}".lower())
+            desc_queries.add(c.description.strip().lower())
         start = len(all_queries)
         all_queries.extend(qlist)
+        query_is_alias.extend(q.lower() not in desc_queries for q in qlist)
         query_spans.append((start, len(all_queries)))
 
     active_engine = engine or get_default_engine()
@@ -485,6 +528,7 @@ def evaluate_concepts(
         best_sem = 0.0
         best_lex = 0.0
         best_distinct = 0
+        best_exact_alias_hit = False
         best_sent_prep = sentence_preps[0]
         best_query = cdef.name
         best_lex_terms: List[str] = []
@@ -492,15 +536,25 @@ def evaluate_concepts(
         for q_idx in range(q_start, q_end):
             q_text = all_queries[q_idx]
             q_prep = preprocess_text(q_text)
-            is_alias = q_idx > q_start
+            is_alias = query_is_alias[q_idx]
 
-            for s_idx, sp in enumerate(sentence_preps):
+            for s_idx, sp in enumerate(window_preps):
                 sem_score = float(sim_matrix[q_idx, s_idx])
                 lex_score, lex_terms, distinct_hits = _concept_lexical_score(
-                    q_prep, sp, shared_tokens, cfg
+                    q_prep, sp, shared_tokens, cfg, use_synonyms=(not is_alias)
+                )
+                # Explicit teacher-defined alias present verbatim (e.g. "VoIP", "BFS")
+                # should not be suppressed just because a 1-word alias has low cosine to a long window.
+                exact_alias_hit = (
+                    is_alias
+                    and distinct_hits > 0
+                    and lex_score >= 0.99
+                    and re.search(rf"(?<!\w){re.escape(q_text.lower())}(?!\w)", sp.normalized_lower) is not None
                 )
                 combined = cfg.semantic_weight * sem_score + cfg.lexical_weight * lex_score
-                if is_alias and distinct_hits > 0 and sem_score >= cfg.partial_semantic_threshold:
+                if exact_alias_hit:
+                    combined = max(combined, 0.56)
+                elif is_alias and distinct_hits > 0 and sem_score >= cfg.partial_semantic_threshold:
                     combined = min(1.0, combined + cfg.alias_bonus)
 
                 if combined > best_combined:
@@ -508,6 +562,7 @@ def evaluate_concepts(
                     best_sem = sem_score
                     best_lex = lex_score
                     best_distinct = distinct_hits
+                    best_exact_alias_hit = exact_alias_hit
                     best_sent_prep = sp
                     best_query = q_text
                     best_lex_terms = lex_terms
@@ -527,6 +582,13 @@ def evaluate_concepts(
             explanation = (
                 f"Concept '{cdef.name}' appears contradicted by the student sentence. "
                 f"{c_contra_reason}"
+            )
+        elif best_sem < 0.34 and not best_exact_alias_hit:
+            # Semantic floor prevents accidental lexical/synonym collisions on unrelated sentences
+            status = "missing"
+            explanation = (
+                f"Concept '{cdef.name}' was not sufficiently found "
+                f"(semantic={best_sem:.2f} below floor 0.34; lexical={best_lex:.2f})."
             )
         elif best_distinct == 0:
             # No distinguishing lexical or synonym term matched: require strong

@@ -211,8 +211,6 @@ ANTONYM_PAIRS: Tuple[Tuple[str, str], ...] = (
     ("linear", "non-linear"),
     ("directed", "undirected"),
     ("fifo", "lifo"),
-    ("stack", "queue"),
-    ("encryption", "decryption"),
     ("allow", "prevent"),
     ("allows", "prevents"),
     ("enable", "disable"),
@@ -222,6 +220,8 @@ ANTONYM_PAIRS: Tuple[Tuple[str, str], ...] = (
     ("valid", "invalid"),
     ("possible", "impossible"),
     ("always", "never"),
+    ("sorted", "unsorted"),
+    ("ordered", "unordered"),
 )
 
 # Reusable academic & computer-science synonym groups (transparent, domain-general)
@@ -243,7 +243,7 @@ SYNONYM_GROUPS: Tuple[Tuple[str, ...], ...] = (
     ("concurrency", "simultaneous", "parallel", "concurrent", "multi-user"),
     ("backup", "recovery", "restore", "restoration", "disaster recovery"),
     ("index", "indexing", "lookup structure"),
-    ("memory", "ram", "storage space", "main memory"),
+    ("memory", "ram", "main memory", "address space"),
     ("process", "task", "job", "execution", "thread"),
     ("schedule", "scheduling", "allocate", "allocation", "assign"),
     ("network", "communication", "connectivity", "link"),
@@ -263,6 +263,25 @@ SYNONYM_GROUPS: Tuple[Tuple[str, ...], ...] = (
     ("advantage", "benefit", "merit", "pro", "strength"),
     ("disadvantage", "drawback", "limitation", "demerit", "con", "weakness"),
     ("function", "feature", "capability", "facility", "facilities", "characteristic", "property"),
+    ("sorted", "ordered", "arranged", "ascending", "descending"),
+    ("half", "fifty percent", "halving", "halves", "midpoint", "middle", "center"),
+    ("logarithmic", "o(log n)", "log"),
+    ("atomic", "indivisible", "single value", "single-valued"),
+    ("rear", "back", "tail", "end"),
+    ("front", "head", "first"),
+    ("connection-oriented", "session-based", "handshake"),
+    ("connectionless", "without handshakes", "stateless"),
+    ("reliable", "dependable", "guaranteed", "error-free"),
+    ("unreliable", "best-effort", "no guarantees"),
+    ("latency", "delay", "lag"),
+    ("encryption", "cryptography", "cipher", "scrambling", "encode"),
+    ("decryption", "decoding", "restoring", "unscrambling"),
+    ("secret", "confidential", "private"),
+    ("overhead", "cost", "extra delay", "heavy"),
+    ("lightweight", "low overhead", "small", "compact"),
+    ("anomalies", "inconsistencies", "faults", "defects"),
+    ("split", "decompose", "separate", "breaking", "divide"),
+    ("table", "relation", "schema"),
 )
 
 # Discourse markers indicating the student included an example / practical illustration

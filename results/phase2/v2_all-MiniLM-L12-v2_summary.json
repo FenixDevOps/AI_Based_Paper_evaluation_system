@@ -1,0 +1,1164 @@
+{
+  "tag": "v2_all-MiniLM-L12-v2",
+  "model": "sentence-transformers/all-MiniLM-L12-v2",
+  "rubric_all_200": {
+    "sample_count": 200,
+    "max_marks_scale": 10.0,
+    "mae": 1.0014,
+    "rmse": 1.4668,
+    "mae_percent_scale": 10.01,
+    "rmse_percent_scale": 14.67,
+    "bias_ai_minus_human": 0.5414,
+    "r2_score": 0.8061,
+    "pearson_correlation": 0.916,
+    "pearson_p_value": 0.0,
+    "spearman_correlation": 0.9116,
+    "spearman_p_value": 0.0,
+    "quadratic_weighted_kappa": 0.8927,
+    "agreement": {
+      "within_0_5_marks_pct": 42.5,
+      "within_1_0_marks_pct": 62.0,
+      "within_1_5_marks_pct": 74.5,
+      "within_2_0_marks_pct": 84.5,
+      "within_10_pct_scale_pct": 62.0
+    },
+    "manual_review_flagged_count": 77,
+    "manual_review_flagged_pct": 38.5,
+    "per_category": {
+      "completely_correct": {
+        "count": 20,
+        "human_mean": 9.25,
+        "ai_mean": 9.29,
+        "bias": 0.04,
+        "mae": 0.371,
+        "rmse": 0.454,
+        "manual_review_pct": 0.0
+      },
+      "contradictory": {
+        "count": 20,
+        "human_mean": 1.7,
+        "ai_mean": 2.68,
+        "bias": 0.98,
+        "mae": 1.119,
+        "rmse": 1.885,
+        "manual_review_pct": 85.0
+      },
+      "different_wording": {
+        "count": 30,
+        "human_mean": 8.67,
+        "ai_mean": 8.27,
+        "bias": -0.4,
+        "mae": 0.729,
+        "rmse": 1.195,
+        "manual_review_pct": 20.0
+      },
+      "incomplete": {
+        "count": 30,
+        "human_mean": 2.58,
+        "ai_mean": 3.4,
+        "bias": 0.81,
+        "mae": 1.426,
+        "rmse": 1.645,
+        "manual_review_pct": 56.7
+      },
+      "incorrect": {
+        "count": 20,
+        "human_mean": 0.25,
+        "ai_mean": 1.68,
+        "bias": 1.43,
+        "mae": 1.492,
+        "rmse": 2.234,
+        "manual_review_pct": 85.0
+      },
+      "irrelevant": {
+        "count": 20,
+        "human_mean": 0.0,
+        "ai_mean": 0.0,
+        "bias": 0.0,
+        "mae": 0.003,
+        "rmse": 0.005,
+        "manual_review_pct": 0.0
+      },
+      "keyword_only": {
+        "count": 20,
+        "human_mean": 1.75,
+        "ai_mean": 2.21,
+        "bias": 0.46,
+        "mae": 0.903,
+        "rmse": 1.033,
+        "manual_review_pct": 60.0
+      },
+      "partially_correct": {
+        "count": 40,
+        "human_mean": 5.56,
+        "ai_mean": 6.5,
+        "bias": 0.94,
+        "mae": 1.447,
+        "rmse": 1.657,
+        "manual_review_pct": 20.0
+      }
+    },
+    "paraphrase_consistency": {
+      "groups_tested": 10,
+      "pairs_tested": 100,
+      "mean_abs_pair_diff": 1.011,
+      "median_abs_pair_diff": 0.765,
+      "max_abs_pair_diff": 5.89,
+      "pairs_within_0_5_pct": 32.0,
+      "pairs_within_1_0_pct": 65.0,
+      "groups": [
+        {
+          "equivalence_group": "Q01_EQ1",
+          "question_id": "Q01",
+          "variant_count": 5,
+          "variants": "S001, S002, S003, S004, S005",
+          "ai_scores": [
+            9.78,
+            9.74,
+            8.92,
+            9.07,
+            9.09
+          ],
+          "human_scores": [
+            9.5,
+            9.0,
+            9.0,
+            8.5,
+            9.0
+          ],
+          "ai_max_spread": 0.86,
+          "ai_mean_abs_pair_diff": 0.478
+        },
+        {
+          "equivalence_group": "Q02_EQ1",
+          "question_id": "Q02",
+          "variant_count": 5,
+          "variants": "S021, S022, S023, S024, S025",
+          "ai_scores": [
+            9.67,
+            9.48,
+            9.17,
+            9.4,
+            9.1
+          ],
+          "human_scores": [
+            9.5,
+            9.0,
+            9.0,
+            8.5,
+            8.5
+          ],
+          "ai_max_spread": 0.57,
+          "ai_mean_abs_pair_diff": 0.29
+        },
+        {
+          "equivalence_group": "Q03_EQ1",
+          "question_id": "Q03",
+          "variant_count": 5,
+          "variants": "S041, S042, S043, S044, S045",
+          "ai_scores": [
+            9.78,
+            9.38,
+            8.81,
+            8.05,
+            7.75
+          ],
+          "human_scores": [
+            9.5,
+            9.0,
+            8.5,
+            8.5,
+            8.5
+          ],
+          "ai_max_spread": 2.03,
+          "ai_mean_abs_pair_diff": 1.078
+        },
+        {
+          "equivalence_group": "Q04_EQ1",
+          "question_id": "Q04",
+          "variant_count": 5,
+          "variants": "S061, S062, S063, S064, S065",
+          "ai_scores": [
+            9.75,
+            9.19,
+            8.79,
+            8.53,
+            7.59
+          ],
+          "human_scores": [
+            9.5,
+            9.0,
+            9.0,
+            8.5,
+            8.5
+          ],
+          "ai_max_spread": 2.16,
+          "ai_mean_abs_pair_diff": 0.996
+        },
+        {
+          "equivalence_group": "Q05_EQ1",
+          "question_id": "Q05",
+          "variant_count": 5,
+          "variants": "S081, S082, S083, S084, S085",
+          "ai_scores": [
+            9.36,
+            8.12,
+            6.85,
+            7.52,
+            7.82
+          ],
+          "human_scores": [
+            9.5,
+            9.0,
+            9.0,
+            8.5,
+            8.5
+          ],
+          "ai_max_spread": 2.51,
+          "ai_mean_abs_pair_diff": 1.124
+        },
+        {
+          "equivalence_group": "Q06_EQ1",
+          "question_id": "Q06",
+          "variant_count": 5,
+          "variants": "S101, S102, S103, S104, S105",
+          "ai_scores": [
+            9.73,
+            9.32,
+            7.94,
+            8.76,
+            9.14
+          ],
+          "human_scores": [
+            9.5,
+            9.0,
+            9.0,
+            8.5,
+            8.5
+          ],
+          "ai_max_spread": 1.79,
+          "ai_mean_abs_pair_diff": 0.828
+        },
+        {
+          "equivalence_group": "Q07_EQ1",
+          "question_id": "Q07",
+          "variant_count": 5,
+          "variants": "S121, S122, S123, S124, S125",
+          "ai_scores": [
+            8.49,
+            8.38,
+            9.26,
+            7.35,
+            3.37
+          ],
+          "human_scores": [
+            9.5,
+            9.0,
+            9.0,
+            8.5,
+            8.5
+          ],
+          "ai_max_spread": 5.89,
+          "ai_mean_abs_pair_diff": 2.584
+        },
+        {
+          "equivalence_group": "Q08_EQ1",
+          "question_id": "Q08",
+          "variant_count": 5,
+          "variants": "S141, S142, S143, S144, S145",
+          "ai_scores": [
+            9.72,
+            9.07,
+            8.04,
+            8.85,
+            8.55
+          ],
+          "human_scores": [
+            9.5,
+            9.0,
+            9.0,
+            8.5,
+            8.5
+          ],
+          "ai_max_spread": 1.68,
+          "ai_mean_abs_pair_diff": 0.776
+        },
+        {
+          "equivalence_group": "Q09_EQ1",
+          "question_id": "Q09",
+          "variant_count": 5,
+          "variants": "S161, S162, S163, S164, S165",
+          "ai_scores": [
+            9.72,
+            8.35,
+            8.82,
+            9.12,
+            6.89
+          ],
+          "human_scores": [
+            9.5,
+            9.0,
+            9.0,
+            8.5,
+            8.5
+          ],
+          "ai_max_spread": 2.83,
+          "ai_mean_abs_pair_diff": 1.286
+        },
+        {
+          "equivalence_group": "Q10_EQ1",
+          "question_id": "Q10",
+          "variant_count": 5,
+          "variants": "S181, S182, S183, S184, S185",
+          "ai_scores": [
+            9.69,
+            9.1,
+            8.66,
+            8.25,
+            8.63
+          ],
+          "human_scores": [
+            9.5,
+            9.0,
+            9.0,
+            8.5,
+            8.5
+          ],
+          "ai_max_spread": 1.44,
+          "ai_mean_abs_pair_diff": 0.67
+        }
+      ]
+    },
+    "model_used": "sentence-transformers/all-MiniLM-L12-v2",
+    "runtime_seconds": 147.22,
+    "avg_ms_per_answer": 736.1
+  },
+  "rubric_dev_120": {
+    "sample_count": 120,
+    "max_marks_scale": 10.0,
+    "mae": 0.9944,
+    "rmse": 1.4062,
+    "mae_percent_scale": 9.94,
+    "rmse_percent_scale": 14.06,
+    "bias_ai_minus_human": 0.6569,
+    "r2_score": 0.823,
+    "pearson_correlation": 0.9311,
+    "pearson_p_value": 0.0,
+    "spearman_correlation": 0.9297,
+    "spearman_p_value": 0.0,
+    "quadratic_weighted_kappa": 0.9026,
+    "agreement": {
+      "within_0_5_marks_pct": 41.67,
+      "within_1_0_marks_pct": 62.5,
+      "within_1_5_marks_pct": 74.17,
+      "within_2_0_marks_pct": 81.67,
+      "within_10_pct_scale_pct": 62.5
+    },
+    "manual_review_flagged_count": 50,
+    "manual_review_flagged_pct": 41.67,
+    "per_category": {
+      "completely_correct": {
+        "count": 12,
+        "human_mean": 9.25,
+        "ai_mean": 9.44,
+        "bias": 0.19,
+        "mae": 0.362,
+        "rmse": 0.424,
+        "manual_review_pct": 0.0
+      },
+      "contradictory": {
+        "count": 12,
+        "human_mean": 1.67,
+        "ai_mean": 2.23,
+        "bias": 0.57,
+        "mae": 0.648,
+        "rmse": 0.936,
+        "manual_review_pct": 100.0
+      },
+      "different_wording": {
+        "count": 18,
+        "human_mean": 8.67,
+        "ai_mean": 8.46,
+        "bias": -0.21,
+        "mae": 0.602,
+        "rmse": 0.779,
+        "manual_review_pct": 27.8
+      },
+      "incomplete": {
+        "count": 18,
+        "human_mean": 2.58,
+        "ai_mean": 3.9,
+        "bias": 1.31,
+        "mae": 1.551,
+        "rmse": 1.785,
+        "manual_review_pct": 55.6
+      },
+      "incorrect": {
+        "count": 12,
+        "human_mean": 0.25,
+        "ai_mean": 1.74,
+        "bias": 1.49,
+        "mae": 1.523,
+        "rmse": 2.277,
+        "manual_review_pct": 91.7
+      },
+      "irrelevant": {
+        "count": 12,
+        "human_mean": 0.0,
+        "ai_mean": 0.0,
+        "bias": 0.0,
+        "mae": 0.004,
+        "rmse": 0.006,
+        "manual_review_pct": 0.0
+      },
+      "keyword_only": {
+        "count": 12,
+        "human_mean": 1.75,
+        "ai_mean": 2.01,
+        "bias": 0.26,
+        "mae": 0.82,
+        "rmse": 0.977,
+        "manual_review_pct": 66.7
+      },
+      "partially_correct": {
+        "count": 24,
+        "human_mean": 5.6,
+        "ai_mean": 6.81,
+        "bias": 1.2,
+        "mae": 1.678,
+        "rmse": 1.857,
+        "manual_review_pct": 16.7
+      }
+    },
+    "paraphrase_consistency": {
+      "groups_tested": 6,
+      "pairs_tested": 60,
+      "mean_abs_pair_diff": 0.799,
+      "median_abs_pair_diff": 0.665,
+      "max_abs_pair_diff": 2.51,
+      "pairs_within_0_5_pct": 36.67,
+      "pairs_within_1_0_pct": 71.67,
+      "groups": [
+        {
+          "equivalence_group": "Q01_EQ1",
+          "question_id": "Q01",
+          "variant_count": 5,
+          "variants": "S001, S002, S003, S004, S005",
+          "ai_scores": [
+            9.78,
+            9.74,
+            8.92,
+            9.07,
+            9.09
+          ],
+          "human_scores": [
+            9.5,
+            9.0,
+            9.0,
+            8.5,
+            9.0
+          ],
+          "ai_max_spread": 0.86,
+          "ai_mean_abs_pair_diff": 0.478
+        },
+        {
+          "equivalence_group": "Q02_EQ1",
+          "question_id": "Q02",
+          "variant_count": 5,
+          "variants": "S021, S022, S023, S024, S025",
+          "ai_scores": [
+            9.67,
+            9.48,
+            9.17,
+            9.4,
+            9.1
+          ],
+          "human_scores": [
+            9.5,
+            9.0,
+            9.0,
+            8.5,
+            8.5
+          ],
+          "ai_max_spread": 0.57,
+          "ai_mean_abs_pair_diff": 0.29
+        },
+        {
+          "equivalence_group": "Q03_EQ1",
+          "question_id": "Q03",
+          "variant_count": 5,
+          "variants": "S041, S042, S043, S044, S045",
+          "ai_scores": [
+            9.78,
+            9.38,
+            8.81,
+            8.05,
+            7.75
+          ],
+          "human_scores": [
+            9.5,
+            9.0,
+            8.5,
+            8.5,
+            8.5
+          ],
+          "ai_max_spread": 2.03,
+          "ai_mean_abs_pair_diff": 1.078
+        },
+        {
+          "equivalence_group": "Q04_EQ1",
+          "question_id": "Q04",
+          "variant_count": 5,
+          "variants": "S061, S062, S063, S064, S065",
+          "ai_scores": [
+            9.75,
+            9.19,
+            8.79,
+            8.53,
+            7.59
+          ],
+          "human_scores": [
+            9.5,
+            9.0,
+            9.0,
+            8.5,
+            8.5
+          ],
+          "ai_max_spread": 2.16,
+          "ai_mean_abs_pair_diff": 0.996
+        },
+        {
+          "equivalence_group": "Q05_EQ1",
+          "question_id": "Q05",
+          "variant_count": 5,
+          "variants": "S081, S082, S083, S084, S085",
+          "ai_scores": [
+            9.36,
+            8.12,
+            6.85,
+            7.52,
+            7.82
+          ],
+          "human_scores": [
+            9.5,
+            9.0,
+            9.0,
+            8.5,
+            8.5
+          ],
+          "ai_max_spread": 2.51,
+          "ai_mean_abs_pair_diff": 1.124
+        },
+        {
+          "equivalence_group": "Q06_EQ1",
+          "question_id": "Q06",
+          "variant_count": 5,
+          "variants": "S101, S102, S103, S104, S105",
+          "ai_scores": [
+            9.73,
+            9.32,
+            7.94,
+            8.76,
+            9.14
+          ],
+          "human_scores": [
+            9.5,
+            9.0,
+            9.0,
+            8.5,
+            8.5
+          ],
+          "ai_max_spread": 1.79,
+          "ai_mean_abs_pair_diff": 0.828
+        }
+      ]
+    }
+  },
+  "rubric_test_80": {
+    "sample_count": 80,
+    "max_marks_scale": 10.0,
+    "mae": 1.0119,
+    "rmse": 1.5531,
+    "mae_percent_scale": 10.12,
+    "rmse_percent_scale": 15.53,
+    "bias_ai_minus_human": 0.3681,
+    "r2_score": 0.7803,
+    "pearson_correlation": 0.8947,
+    "pearson_p_value": 0.0,
+    "spearman_correlation": 0.8878,
+    "spearman_p_value": 0.0,
+    "quadratic_weighted_kappa": 0.8773,
+    "agreement": {
+      "within_0_5_marks_pct": 43.75,
+      "within_1_0_marks_pct": 61.25,
+      "within_1_5_marks_pct": 75.0,
+      "within_2_0_marks_pct": 88.75,
+      "within_10_pct_scale_pct": 61.25
+    },
+    "manual_review_flagged_count": 27,
+    "manual_review_flagged_pct": 33.75,
+    "per_category": {
+      "completely_correct": {
+        "count": 8,
+        "human_mean": 9.25,
+        "ai_mean": 9.06,
+        "bias": -0.18,
+        "mae": 0.385,
+        "rmse": 0.497,
+        "manual_review_pct": 0.0
+      },
+      "contradictory": {
+        "count": 8,
+        "human_mean": 1.75,
+        "ai_mean": 3.36,
+        "bias": 1.61,
+        "mae": 1.824,
+        "rmse": 2.752,
+        "manual_review_pct": 62.5
+      },
+      "different_wording": {
+        "count": 12,
+        "human_mean": 8.67,
+        "ai_mean": 7.98,
+        "bias": -0.68,
+        "mae": 0.919,
+        "rmse": 1.632,
+        "manual_review_pct": 8.3
+      },
+      "incomplete": {
+        "count": 12,
+        "human_mean": 2.58,
+        "ai_mean": 2.65,
+        "bias": 0.07,
+        "mae": 1.238,
+        "rmse": 1.411,
+        "manual_review_pct": 58.3
+      },
+      "incorrect": {
+        "count": 8,
+        "human_mean": 0.25,
+        "ai_mean": 1.59,
+        "bias": 1.34,
+        "mae": 1.444,
+        "rmse": 2.168,
+        "manual_review_pct": 75.0
+      },
+      "irrelevant": {
+        "count": 8,
+        "human_mean": 0.0,
+        "ai_mean": 0.0,
+        "bias": 0.0,
+        "mae": 0.0,
+        "rmse": 0.0,
+        "manual_review_pct": 0.0
+      },
+      "keyword_only": {
+        "count": 8,
+        "human_mean": 1.75,
+        "ai_mean": 2.51,
+        "bias": 0.76,
+        "mae": 1.029,
+        "rmse": 1.112,
+        "manual_review_pct": 50.0
+      },
+      "partially_correct": {
+        "count": 16,
+        "human_mean": 5.5,
+        "ai_mean": 6.05,
+        "bias": 0.55,
+        "mae": 1.101,
+        "rmse": 1.301,
+        "manual_review_pct": 25.0
+      }
+    },
+    "paraphrase_consistency": {
+      "groups_tested": 4,
+      "pairs_tested": 40,
+      "mean_abs_pair_diff": 1.329,
+      "median_abs_pair_diff": 0.875,
+      "max_abs_pair_diff": 5.89,
+      "pairs_within_0_5_pct": 25.0,
+      "pairs_within_1_0_pct": 55.0,
+      "groups": [
+        {
+          "equivalence_group": "Q07_EQ1",
+          "question_id": "Q07",
+          "variant_count": 5,
+          "variants": "S121, S122, S123, S124, S125",
+          "ai_scores": [
+            8.49,
+            8.38,
+            9.26,
+            7.35,
+            3.37
+          ],
+          "human_scores": [
+            9.5,
+            9.0,
+            9.0,
+            8.5,
+            8.5
+          ],
+          "ai_max_spread": 5.89,
+          "ai_mean_abs_pair_diff": 2.584
+        },
+        {
+          "equivalence_group": "Q08_EQ1",
+          "question_id": "Q08",
+          "variant_count": 5,
+          "variants": "S141, S142, S143, S144, S145",
+          "ai_scores": [
+            9.72,
+            9.07,
+            8.04,
+            8.85,
+            8.55
+          ],
+          "human_scores": [
+            9.5,
+            9.0,
+            9.0,
+            8.5,
+            8.5
+          ],
+          "ai_max_spread": 1.68,
+          "ai_mean_abs_pair_diff": 0.776
+        },
+        {
+          "equivalence_group": "Q09_EQ1",
+          "question_id": "Q09",
+          "variant_count": 5,
+          "variants": "S161, S162, S163, S164, S165",
+          "ai_scores": [
+            9.72,
+            8.35,
+            8.82,
+            9.12,
+            6.89
+          ],
+          "human_scores": [
+            9.5,
+            9.0,
+            9.0,
+            8.5,
+            8.5
+          ],
+          "ai_max_spread": 2.83,
+          "ai_mean_abs_pair_diff": 1.286
+        },
+        {
+          "equivalence_group": "Q10_EQ1",
+          "question_id": "Q10",
+          "variant_count": 5,
+          "variants": "S181, S182, S183, S184, S185",
+          "ai_scores": [
+            9.69,
+            9.1,
+            8.66,
+            8.25,
+            8.63
+          ],
+          "human_scores": [
+            9.5,
+            9.0,
+            9.0,
+            8.5,
+            8.5
+          ],
+          "ai_max_spread": 1.44,
+          "ai_mean_abs_pair_diff": 0.67
+        }
+      ]
+    }
+  },
+  "mohler_real_human_300": {
+    "sample_count": 300,
+    "max_marks_scale": 5.0,
+    "mae": 1.6788,
+    "rmse": 2.0695,
+    "mae_percent_scale": 33.58,
+    "rmse_percent_scale": 41.39,
+    "bias_ai_minus_human": -1.5591,
+    "r2_score": -1.0778,
+    "pearson_correlation": 0.5834,
+    "pearson_p_value": 0.0,
+    "spearman_correlation": 0.6237,
+    "spearman_p_value": 0.0,
+    "quadratic_weighted_kappa": 0.3741,
+    "agreement": {
+      "within_0_5_marks_pct": 19.67,
+      "within_1_0_marks_pct": 39.33,
+      "within_1_5_marks_pct": 51.0,
+      "within_2_0_marks_pct": 61.67,
+      "within_10_pct_scale_pct": 19.67
+    },
+    "manual_review_flagged_count": 128,
+    "manual_review_flagged_pct": 42.67,
+    "per_category": {
+      "band_0.0-1.5": {
+        "count": 45,
+        "human_mean": 0.91,
+        "ai_mean": 0.49,
+        "bias": -0.42,
+        "mae": 0.733,
+        "rmse": 0.958,
+        "manual_review_pct": 53.3
+      },
+      "band_1.6-2.5": {
+        "count": 45,
+        "human_mean": 2.28,
+        "ai_mean": 1.26,
+        "bias": -1.02,
+        "mae": 1.348,
+        "rmse": 1.534,
+        "manual_review_pct": 40.0
+      },
+      "band_2.6-3.5": {
+        "count": 65,
+        "human_mean": 3.27,
+        "ai_mean": 1.42,
+        "bias": -1.85,
+        "mae": 1.925,
+        "rmse": 2.191,
+        "manual_review_pct": 35.4
+      },
+      "band_3.6-4.5": {
+        "count": 70,
+        "human_mean": 4.32,
+        "ai_mean": 2.09,
+        "bias": -2.23,
+        "mae": 2.255,
+        "rmse": 2.593,
+        "manual_review_pct": 51.4
+      },
+      "band_4.6-5.0": {
+        "count": 75,
+        "human_mean": 5.0,
+        "ai_mean": 3.31,
+        "bias": -1.69,
+        "mae": 1.694,
+        "rmse": 2.175,
+        "manual_review_pct": 36.0
+      }
+    },
+    "paraphrase_consistency": {
+      "groups_tested": 0,
+      "pairs_tested": 0
+    },
+    "model_used": "sentence-transformers/all-MiniLM-L12-v2",
+    "runtime_seconds": 57.66,
+    "avg_ms_per_answer": 192.2
+  },
+  "worst_rubric_errors": [
+    {
+      "id": "Q10_A17",
+      "student_label": "S197",
+      "question_id": "Q10",
+      "category": "contradictory",
+      "human_marks": 1.5,
+      "ai_marks": 7.74,
+      "error": 6.24,
+      "semantic_similarity": 0.8848,
+      "keyword_coverage": 0.6667,
+      "concept_coverage": 0.875,
+      "contradiction_detected": false,
+      "requires_manual_review": false
+    },
+    {
+      "id": "Q07_A05",
+      "student_label": "S125",
+      "question_id": "Q07",
+      "category": "different_wording",
+      "human_marks": 8.5,
+      "ai_marks": 3.37,
+      "error": -5.13,
+      "semantic_similarity": 0.6928,
+      "keyword_coverage": 1.0,
+      "concept_coverage": 0.2,
+      "contradiction_detected": false,
+      "requires_manual_review": true
+    },
+    {
+      "id": "Q10_A15",
+      "student_label": "S195",
+      "question_id": "Q10",
+      "category": "incorrect",
+      "human_marks": 0.0,
+      "ai_marks": 4.84,
+      "error": 4.84,
+      "semantic_similarity": 0.6771,
+      "keyword_coverage": 0.0,
+      "concept_coverage": 0.625,
+      "contradiction_detected": false,
+      "requires_manual_review": true
+    },
+    {
+      "id": "Q04_A15",
+      "student_label": "S075",
+      "question_id": "Q04",
+      "category": "incorrect",
+      "human_marks": 0.0,
+      "ai_marks": 4.49,
+      "error": 4.49,
+      "semantic_similarity": 0.7364,
+      "keyword_coverage": 0.2,
+      "concept_coverage": 0.4,
+      "contradiction_detected": false,
+      "requires_manual_review": true
+    },
+    {
+      "id": "Q07_A17",
+      "student_label": "S137",
+      "question_id": "Q07",
+      "category": "contradictory",
+      "human_marks": 1.5,
+      "ai_marks": 5.71,
+      "error": 4.21,
+      "semantic_similarity": 0.6152,
+      "keyword_coverage": 0.8,
+      "concept_coverage": 0.6,
+      "contradiction_detected": false,
+      "requires_manual_review": false
+    },
+    {
+      "id": "Q03_A15",
+      "student_label": "S055",
+      "question_id": "Q03",
+      "category": "incorrect",
+      "human_marks": 0.0,
+      "ai_marks": 4.07,
+      "error": 4.07,
+      "semantic_similarity": 0.6242,
+      "keyword_coverage": 0.0,
+      "concept_coverage": 0.3,
+      "contradiction_detected": false,
+      "requires_manual_review": true
+    },
+    {
+      "id": "Q04_A16",
+      "student_label": "S076",
+      "question_id": "Q04",
+      "category": "incorrect",
+      "human_marks": 0.5,
+      "ai_marks": 4.16,
+      "error": 3.66,
+      "semantic_similarity": 0.6448,
+      "keyword_coverage": 0.2,
+      "concept_coverage": 0.4,
+      "contradiction_detected": false,
+      "requires_manual_review": true
+    },
+    {
+      "id": "Q05_A07",
+      "student_label": "S087",
+      "question_id": "Q05",
+      "category": "partially_correct",
+      "human_marks": 5.5,
+      "ai_marks": 1.97,
+      "error": -3.53,
+      "semantic_similarity": 0.7422,
+      "keyword_coverage": 0.2,
+      "concept_coverage": 0.4,
+      "contradiction_detected": true,
+      "requires_manual_review": true
+    },
+    {
+      "id": "Q06_A16",
+      "student_label": "S116",
+      "question_id": "Q06",
+      "category": "incorrect",
+      "human_marks": 0.5,
+      "ai_marks": 3.76,
+      "error": 3.26,
+      "semantic_similarity": 0.3149,
+      "keyword_coverage": 0.375,
+      "concept_coverage": 0.6,
+      "contradiction_detected": false,
+      "requires_manual_review": false
+    },
+    {
+      "id": "Q06_A12",
+      "student_label": "S112",
+      "question_id": "Q06",
+      "category": "incomplete",
+      "human_marks": 2.0,
+      "ai_marks": 4.9,
+      "error": 2.9,
+      "semantic_similarity": 0.5818,
+      "keyword_coverage": 0.375,
+      "concept_coverage": 0.7,
+      "contradiction_detected": false,
+      "requires_manual_review": false
+    },
+    {
+      "id": "Q01_A09",
+      "student_label": "S009",
+      "question_id": "Q01",
+      "category": "partially_correct",
+      "human_marks": 4.5,
+      "ai_marks": 7.37,
+      "error": 2.87,
+      "semantic_similarity": 0.8199,
+      "keyword_coverage": 0.75,
+      "concept_coverage": 0.75,
+      "contradiction_detected": false,
+      "requires_manual_review": false
+    },
+    {
+      "id": "Q06_A18",
+      "student_label": "S118",
+      "question_id": "Q06",
+      "category": "contradictory",
+      "human_marks": 2.0,
+      "ai_marks": 4.71,
+      "error": 2.71,
+      "semantic_similarity": 0.7916,
+      "keyword_coverage": 0.25,
+      "concept_coverage": 0.4,
+      "contradiction_detected": false,
+      "requires_manual_review": true
+    }
+  ],
+  "worst_mohler_errors": [
+    {
+      "id": "E12.Q10.A16",
+      "student_label": "M198",
+      "question_id": "E12.Q10",
+      "category": "band_4.6-5.0",
+      "human_marks": 5.0,
+      "ai_marks": 0.12,
+      "error": -4.88,
+      "semantic_similarity": 0.2538,
+      "keyword_coverage": 0.0,
+      "concept_coverage": 0.0,
+      "contradiction_detected": false,
+      "requires_manual_review": true
+    },
+    {
+      "id": "E03.Q05.A08",
+      "student_label": "M240",
+      "question_id": "E03.Q05",
+      "category": "band_4.6-5.0",
+      "human_marks": 5.0,
+      "ai_marks": 0.25,
+      "error": -4.75,
+      "semantic_similarity": 0.4058,
+      "keyword_coverage": 0.125,
+      "concept_coverage": 0.0,
+      "contradiction_detected": false,
+      "requires_manual_review": true
+    },
+    {
+      "id": "E03.Q01.A15",
+      "student_label": "M080",
+      "question_id": "E03.Q01",
+      "category": "band_4.6-5.0",
+      "human_marks": 5.0,
+      "ai_marks": 0.64,
+      "error": -4.36,
+      "semantic_similarity": 0.435,
+      "keyword_coverage": 0.75,
+      "concept_coverage": 0.0,
+      "contradiction_detected": true,
+      "requires_manual_review": true
+    },
+    {
+      "id": "E10.Q02.A19",
+      "student_label": "M292",
+      "question_id": "E10.Q02",
+      "category": "band_3.6-4.5",
+      "human_marks": 4.5,
+      "ai_marks": 0.18,
+      "error": -4.32,
+      "semantic_similarity": 0.4004,
+      "keyword_coverage": 0.0,
+      "concept_coverage": 0.0,
+      "contradiction_detected": false,
+      "requires_manual_review": true
+    },
+    {
+      "id": "E07.Q02.A18",
+      "student_label": "M206",
+      "question_id": "E07.Q02",
+      "category": "band_3.6-4.5",
+      "human_marks": 4.5,
+      "ai_marks": 0.18,
+      "error": -4.32,
+      "semantic_similarity": 0.3163,
+      "keyword_coverage": 0.0,
+      "concept_coverage": 0.0,
+      "contradiction_detected": false,
+      "requires_manual_review": false
+    },
+    {
+      "id": "E03.Q02.A23",
+      "student_label": "M133",
+      "question_id": "E03.Q02",
+      "category": "band_3.6-4.5",
+      "human_marks": 4.5,
+      "ai_marks": 0.2,
+      "error": -4.3,
+      "semantic_similarity": 0.2966,
+      "keyword_coverage": 0.0,
+      "concept_coverage": 0.0,
+      "contradiction_detected": false,
+      "requires_manual_review": false
+    },
+    {
+      "id": "E06.Q03.A19",
+      "student_label": "M263",
+      "question_id": "E06.Q03",
+      "category": "band_4.6-5.0",
+      "human_marks": 5.0,
+      "ai_marks": 0.74,
+      "error": -4.26,
+      "semantic_similarity": 0.4674,
+      "keyword_coverage": 0.5,
+      "concept_coverage": 0.25,
+      "contradiction_detected": false,
+      "requires_manual_review": false
+    },
+    {
+      "id": "E05.Q02.A05",
+      "student_label": "M137",
+      "question_id": "E05.Q02",
+      "category": "band_3.6-4.5",
+      "human_marks": 4.5,
+      "ai_marks": 0.25,
+      "error": -4.25,
+      "semantic_similarity": 0.5729,
+      "keyword_coverage": 0.0,
+      "concept_coverage": 0.0,
+      "contradiction_detected": false,
+      "requires_manual_review": true
+    },
+    {
+      "id": "E06.Q03.A02",
+      "student_label": "M024",
+      "question_id": "E06.Q03",
+      "category": "band_4.6-5.0",
+      "human_marks": 5.0,
+      "ai_marks": 0.76,
+      "error": -4.24,
+      "semantic_similarity": 0.5144,
+      "keyword_coverage": 0.5,
+      "concept_coverage": 0.25,
+      "contradiction_detected": false,
+      "requires_manual_review": false
+    },
+    {
+      "id": "E01.Q07.A27",
+      "student_label": "M146",
+      "question_id": "E01.Q07",
+      "category": "band_4.6-5.0",
+      "human_marks": 5.0,
+      "ai_marks": 0.8,
+      "error": -4.2,
+      "semantic_similarity": 0.6378,
+      "keyword_coverage": 0.8,
+      "concept_coverage": 0.0,
+      "contradiction_detected": true,
+      "requires_manual_review": true
+    }
+  ]
+}

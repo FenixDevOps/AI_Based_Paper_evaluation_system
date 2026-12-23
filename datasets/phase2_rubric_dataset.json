@@ -1,0 +1,2470 @@
+{
+  "dataset_name": "Phase 2 B.Tech CSE Rubric Evaluation Dataset (200 Answers)",
+  "dataset_type": "curated_rubric_reference_dataset",
+  "label_source": "synthetic_rubric_reference",
+  "honesty_notice": "These 200 answers span 10 B.Tech CSE questions (6 dev questions / 120 answers, 4 held-out test questions / 80 answers). Provisional `human_marks` are rubric-aligned reference labels authored for reproducible testing, NOT independent human teacher grades. Use `datasets/human_grading_sheet.csv` to collect real human evaluations and re-run `python run_phase2.py --human-sheet datasets/human_grading_sheet.csv`. For genuine human-graded benchmark evidence, see `datasets/mohler_stratified_300.json`.",
+  "question_count": 10,
+  "answer_count": 200,
+  "questions": [
+    {
+      "id": "Q01",
+      "subject": "DBMS",
+      "split": "dev",
+      "question": "Explain DBMS and its main features with an example.",
+      "reference_answer": "A Database Management System (DBMS) is software used to define, create, store, retrieve, secure, and manage structured data efficiently in a database. It enables reliable data storage on disk, fast data retrieval through queries, strong data security via authentication and access control, and organized data management to maintain consistency and reduce redundancy. For example, MySQL and PostgreSQL are widely used DBMS platforms in banking and university systems.",
+      "max_marks": 10,
+      "rubric": {
+        "Definition": 2,
+        "Explanation": 3,
+        "Important concepts": 3,
+        "Example": 2
+      },
+      "keywords": [
+        "Data storage",
+        "Data retrieval",
+        "Data security",
+        "Data management"
+      ],
+      "concepts": [
+        {
+          "name": "Database definition",
+          "description": "DBMS is software used to define, create, and organize databases.",
+          "aliases": [
+            "software for databases"
+          ]
+        },
+        {
+          "name": "Data storage",
+          "description": "Storing and persisting structured data reliably on disk.",
+          "aliases": [
+            "store information",
+            "saving records"
+          ]
+        },
+        {
+          "name": "Data retrieval",
+          "description": "Retrieving and querying stored data efficiently.",
+          "aliases": [
+            "fetch data",
+            "query information"
+          ]
+        },
+        {
+          "name": "Data security",
+          "description": "Protecting data against unauthorized access using authentication, encryption, and access control.",
+          "aliases": [
+            "data protection",
+            "access control",
+            "encryption"
+          ]
+        },
+        {
+          "name": "Data management",
+          "description": "Managing and organizing data to maintain consistency and reduce redundancy.",
+          "aliases": [
+            "manage information",
+            "consistency",
+            "reduce redundancy"
+          ]
+        },
+        {
+          "name": "Example",
+          "description": "Concrete DBMS examples such as MySQL, PostgreSQL, or Oracle.",
+          "aliases": [
+            "MySQL",
+            "PostgreSQL",
+            "Oracle"
+          ]
+        }
+      ],
+      "answers": [
+        {
+          "id": "Q01_A01",
+          "student_label": "S001",
+          "category": "completely_correct",
+          "equivalence_group": "Q01_EQ1",
+          "student_answer": "A Database Management System (DBMS) is software used to define, create, and manage databases. It supports reliable data storage on disk, fast data retrieval through SQL queries, strong data security using authentication and access control, and organized data management to ensure consistency and reduce redundancy. For example, MySQL and PostgreSQL are widely used DBMS tools in banking systems.",
+          "human_marks": 9.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q01_A02",
+          "student_label": "S002",
+          "category": "completely_correct",
+          "equivalence_group": "Q01_EQ1",
+          "student_answer": "DBMS stands for Database Management System, which is application software that helps users build and administer databases. It handles structured data storage, quick data retrieval using queries, data security through authorization and encryption, and effective data management that prevents duplication and maintains data integrity. For example, Oracle and PostgreSQL are commonly used in enterprise and university systems.",
+          "human_marks": 9.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q01_A03",
+          "student_label": "S003",
+          "category": "different_wording",
+          "equivalence_group": "Q01_EQ1",
+          "student_answer": "Database software lets organizations keep structured records safely on disk, fetch information quickly through queries, and organize files to avoid repetition and preserve accuracy. It also safeguards sensitive records via authentication and access control. A common real-world instance is PostgreSQL or Oracle used inside a hospital or bank.",
+          "human_marks": 9.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q01_A04",
+          "student_label": "S004",
+          "category": "different_wording",
+          "equivalence_group": "Q01_EQ1",
+          "student_answer": "A DBMS acts as a software layer for defining and controlling organized collections of information. It saves records persistently, lets users extract needed items fast via querying, protects private entries with permissions and encryption, and maintains integrity without duplicate entries. For instance, MySQL powers many e-commerce platforms.",
+          "human_marks": 8.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q01_A05",
+          "student_label": "S005",
+          "category": "different_wording",
+          "equivalence_group": "Q01_EQ1",
+          "student_answer": "Database management software provides a platform to create, hold, query, protect, and administer large sets of related records. It eliminates redundant copies, ensures reliability, and restricts unauthorized viewing through login controls. Examples include SQL Server, MySQL, and PostgreSQL in payroll applications.",
+          "human_marks": 9.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q01_A06",
+          "student_label": "S006",
+          "category": "partially_correct",
+          "equivalence_group": "",
+          "student_answer": "DBMS is software used to store, retrieve, and manage data in a database efficiently. It provides organized data management that helps reduce redundancy and keep information consistent. However, it mostly acts as an interface between users and stored tables.",
+          "human_marks": 6.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q01_A07",
+          "student_label": "S007",
+          "category": "partially_correct",
+          "equivalence_group": "",
+          "student_answer": "DBMS is software used to store and manage information efficiently. It helps users retrieve data when needed and reduces duplicate entries across records.",
+          "human_marks": 5.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q01_A08",
+          "student_label": "S008",
+          "category": "partially_correct",
+          "equivalence_group": "",
+          "student_answer": "A DBMS is software that manages databases and handles data storage and fast data retrieval. It also keeps data secure with passwords and user privileges. For example, MySQL is used in college record systems.",
+          "human_marks": 7.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q01_A09",
+          "student_label": "S009",
+          "category": "partially_correct",
+          "equivalence_group": "",
+          "student_answer": "DBMS helps in storing large amounts of data safely and protects sensitive data using security controls. It is useful for companies that handle lots of records daily.",
+          "human_marks": 4.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q01_A10",
+          "student_label": "S010",
+          "category": "incomplete",
+          "equivalence_group": "",
+          "student_answer": "DBMS is software used to store data.",
+          "human_marks": 2.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q01_A11",
+          "student_label": "S011",
+          "category": "incomplete",
+          "equivalence_group": "",
+          "student_answer": "A database management system stores and retrieves information from tables.",
+          "human_marks": 3.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q01_A12",
+          "student_label": "S012",
+          "category": "incomplete",
+          "equivalence_group": "",
+          "student_answer": "DBMS stands for Database Management System, used for managing databases.",
+          "human_marks": 2.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q01_A13",
+          "student_label": "S013",
+          "category": "keyword_only",
+          "equivalence_group": "",
+          "student_answer": "data storage, data retrieval, data security, data management, MySQL",
+          "human_marks": 2.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q01_A14",
+          "student_label": "S014",
+          "category": "keyword_only",
+          "equivalence_group": "",
+          "student_answer": "database software, queries, consistency, redundancy, PostgreSQL",
+          "human_marks": 1.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q01_A15",
+          "student_label": "S015",
+          "category": "incorrect",
+          "equivalence_group": "",
+          "student_answer": "DBMS is a hardware cooling cable inside a CPU that improves graphics rendering on monitors.",
+          "human_marks": 0.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q01_A16",
+          "student_label": "S016",
+          "category": "incorrect",
+          "equivalence_group": "",
+          "student_answer": "DBMS is a web browser plugin used solely for editing images and playing MP3 audio files offline.",
+          "human_marks": 0.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q01_A17",
+          "student_label": "S017",
+          "category": "contradictory",
+          "equivalence_group": "",
+          "student_answer": "DBMS is not software for managing databases; it provides insecure data storage and prevents data retrieval through queries.",
+          "human_marks": 1.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q01_A18",
+          "student_label": "S018",
+          "category": "contradictory",
+          "equivalence_group": "",
+          "student_answer": "A DBMS increases redundancy, disables data security controls, and prevents users from accessing stored information reliably.",
+          "human_marks": 2.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q01_A19",
+          "student_label": "S019",
+          "category": "irrelevant",
+          "equivalence_group": "",
+          "student_answer": "Photosynthesis converts sunlight, water, and carbon dioxide into glucose inside plant chloroplasts.",
+          "human_marks": 0.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q01_A20",
+          "student_label": "S020",
+          "category": "irrelevant",
+          "equivalence_group": "",
+          "student_answer": "The Indian Constitution was adopted on 26 November 1949 and came into effect on 26 January 1950.",
+          "human_marks": 0.0,
+          "label_source": "synthetic_rubric_reference"
+        }
+      ]
+    },
+    {
+      "id": "Q02",
+      "subject": "Data Structures",
+      "split": "dev",
+      "question": "Explain the Stack data structure, its operations, time complexity, and an example.",
+      "reference_answer": "A stack is a linear data structure that follows the Last In, First Out (LIFO) principle, meaning the most recently added element is removed first. Its main operations are push (inserting an element at the top), pop (removing the top element), and peek (viewing the top element without removing it). All basic stack operations run in O(1) constant time. For example, stacks are used for undo functionality in text editors and function call management.",
+      "max_marks": 10,
+      "rubric": {
+        "Definition": 2,
+        "Explanation": 3,
+        "Important concepts": 3,
+        "Example": 2
+      },
+      "keywords": [
+        "LIFO",
+        "push",
+        "pop",
+        "peek",
+        "O(1)"
+      ],
+      "concepts": [
+        {
+          "name": "Stack definition",
+          "description": "Linear data structure following Last In First Out (LIFO) principle.",
+          "aliases": [
+            "LIFO",
+            "last in first out"
+          ]
+        },
+        {
+          "name": "Push and pop",
+          "description": "Push inserts an element at the top and pop removes the top element.",
+          "aliases": [
+            "insert top",
+            "remove top"
+          ]
+        },
+        {
+          "name": "Peek operation",
+          "description": "Peek inspects or views the top element without removing it.",
+          "aliases": [
+            "top element",
+            "peek"
+          ]
+        },
+        {
+          "name": "Time complexity O(1)",
+          "description": "Basic stack operations push, pop, and peek run in O(1) constant time.",
+          "aliases": [
+            "O(1)",
+            "constant time"
+          ]
+        },
+        {
+          "name": "Example",
+          "description": "Practical applications such as undo/redo, function call stack, or expression evaluation.",
+          "aliases": [
+            "undo",
+            "call stack"
+          ]
+        }
+      ],
+      "answers": [
+        {
+          "id": "Q02_A01",
+          "student_label": "S021",
+          "category": "completely_correct",
+          "equivalence_group": "Q02_EQ1",
+          "student_answer": "A stack is a linear data structure based on the Last In, First Out (LIFO) principle where the newest item is removed first. Its core operations are push to insert an item onto the top, pop to remove the top item, and peek to view the top element without deleting it. All these basic operations take O(1) constant time. For example, text editors use stacks for undo operations and compilers use them for function call management.",
+          "human_marks": 9.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q02_A02",
+          "student_label": "S022",
+          "category": "completely_correct",
+          "equivalence_group": "Q02_EQ1",
+          "student_answer": "Stack is a linear data structure operating in LIFO order. Push adds a new value to the top, pop takes out the topmost value, and peek returns the top value without modifying the stack. Push, pop, and peek all execute in O(1) time complexity. For example, browser back-button history and recursion call stacks rely on stacks.",
+          "human_marks": 9.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q02_A03",
+          "student_label": "S023",
+          "category": "different_wording",
+          "equivalence_group": "Q02_EQ1",
+          "student_answer": "A stack organizes items sequentially such that the latest item placed on top is always the first one extracted (Last In, First Out). Adding onto the top is called push, taking off the top is pop, and reading the topmost entry without removing it is peek. Every one of these three actions completes in constant O(1) time. Real-world applications include the undo feature in editors and tracking active function calls.",
+          "human_marks": 9.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q02_A04",
+          "student_label": "S024",
+          "category": "different_wording",
+          "equivalence_group": "Q02_EQ1",
+          "student_answer": "Think of a stack as a linear structure adhering strictly to LIFO ordering. Users insert on the top end via push, delete from that same top via pop, and inspect the current top element using peek while keeping it stored. These fundamental procedures have O(1) runtime. A practical illustration is managing recursive function calls in memory or undo/redo history.",
+          "human_marks": 8.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q02_A05",
+          "student_label": "S025",
+          "category": "different_wording",
+          "equivalence_group": "Q02_EQ1",
+          "student_answer": "Operating strictly under Last In First Out ordering, a stack is a linear container restricting updates to a single top end. Its primary methods are push to place an entry on top, pop to pull the topmost entry out, and peek to look at the top element safely. All run in constant O(1) time. Expression evaluation and editor undo functionality are classic examples.",
+          "human_marks": 8.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q02_A06",
+          "student_label": "S026",
+          "category": "partially_correct",
+          "equivalence_group": "",
+          "student_answer": "A stack is a linear data structure that follows the LIFO principle. It provides push to add an element to the top and pop to remove the top element. These operations run in O(1) time complexity.",
+          "human_marks": 6.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q02_A07",
+          "student_label": "S027",
+          "category": "partially_correct",
+          "equivalence_group": "",
+          "student_answer": "A stack works on Last In First Out order. Push inserts at the top, pop removes from the top, and peek checks the top element without deleting it. For example, undo in a text editor uses a stack.",
+          "human_marks": 7.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q02_A08",
+          "student_label": "S028",
+          "category": "partially_correct",
+          "equivalence_group": "",
+          "student_answer": "A stack is a LIFO data structure with push and pop operations. For example, it is used like a pile of plates and in undo operations.",
+          "human_marks": 5.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q02_A09",
+          "student_label": "S029",
+          "category": "partially_correct",
+          "equivalence_group": "",
+          "student_answer": "Stacks store data linearly using push to insert and pop to remove elements in O(1) time.",
+          "human_marks": 4.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q02_A10",
+          "student_label": "S030",
+          "category": "incomplete",
+          "equivalence_group": "",
+          "student_answer": "A stack follows LIFO order and supports push and pop.",
+          "human_marks": 3.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q02_A11",
+          "student_label": "S031",
+          "category": "incomplete",
+          "equivalence_group": "",
+          "student_answer": "Stack is a linear data structure that uses the LIFO principle.",
+          "human_marks": 2.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q02_A12",
+          "student_label": "S032",
+          "category": "incomplete",
+          "equivalence_group": "",
+          "student_answer": "Push adds an element and pop deletes it.",
+          "human_marks": 2.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q02_A13",
+          "student_label": "S033",
+          "category": "keyword_only",
+          "equivalence_group": "",
+          "student_answer": "LIFO, push, pop, peek, O(1), undo",
+          "human_marks": 2.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q02_A14",
+          "student_label": "S034",
+          "category": "keyword_only",
+          "equivalence_group": "",
+          "student_answer": "linear, stack, push, pop, call stack",
+          "human_marks": 1.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q02_A15",
+          "student_label": "S035",
+          "category": "incorrect",
+          "equivalence_group": "",
+          "student_answer": "A stack is a hierarchical tree database used to route internet packets between routers over wireless links.",
+          "human_marks": 0.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q02_A16",
+          "student_label": "S036",
+          "category": "incorrect",
+          "equivalence_group": "",
+          "student_answer": "A stack stores key-value pairs on magnetic disks solely to encrypt user passwords in browsers.",
+          "human_marks": 0.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q02_A17",
+          "student_label": "S037",
+          "category": "contradictory",
+          "equivalence_group": "",
+          "student_answer": "A stack is a linear data structure that follows the FIFO principle where the first element inserted is removed first. Push and pop happen at opposite ends.",
+          "human_marks": 1.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q02_A18",
+          "student_label": "S038",
+          "category": "contradictory",
+          "equivalence_group": "",
+          "student_answer": "A stack follows FIFO order and is a non-linear data structure; basic push and pop operations do not run in O(1) time.",
+          "human_marks": 2.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q02_A19",
+          "student_label": "S039",
+          "category": "irrelevant",
+          "equivalence_group": "",
+          "student_answer": "Newton's second law states that force equals mass multiplied by acceleration.",
+          "human_marks": 0.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q02_A20",
+          "student_label": "S040",
+          "category": "irrelevant",
+          "equivalence_group": "",
+          "student_answer": "Mitochondria are known as the powerhouse of the cell because they generate ATP.",
+          "human_marks": 0.0,
+          "label_source": "synthetic_rubric_reference"
+        }
+      ]
+    },
+    {
+      "id": "Q03",
+      "subject": "Python",
+      "split": "dev",
+      "question": "What is Python and why is it widely used?",
+      "reference_answer": "Python is a high-level, interpreted, general-purpose programming language known for its simple and readable syntax. It supports multiple programming paradigms including object-oriented and procedural programming, provides a rich standard library, and is platform-independent. For example, Python is widely used in web development, automation, and machine learning.",
+      "max_marks": 10,
+      "rubric": {
+        "Definition": 2.5,
+        "Explanation": 3.5,
+        "Important concepts": 2.0,
+        "Example": 2.0
+      },
+      "keywords": [
+        "high-level",
+        "interpreted",
+        "readable syntax",
+        "standard library",
+        "platform-independent"
+      ],
+      "concepts": [
+        {
+          "name": "Python definition",
+          "description": "Python is a high-level, interpreted, general-purpose programming language.",
+          "aliases": [
+            "interpreted language",
+            "high-level language"
+          ]
+        },
+        {
+          "name": "Readability",
+          "description": "Python has simple, clean, easy-to-understand, readable syntax for developers.",
+          "aliases": [
+            "easy to read",
+            "simple syntax"
+          ]
+        },
+        {
+          "name": "Standard library",
+          "description": "Python includes a large, rich standard library and built-in modules.",
+          "aliases": [
+            "built-in modules",
+            "rich library"
+          ]
+        },
+        {
+          "name": "Platform independence",
+          "description": "Python is portable and platform-independent across operating systems.",
+          "aliases": [
+            "cross-platform",
+            "portable"
+          ]
+        },
+        {
+          "name": "Example",
+          "description": "Applications such as machine learning, web development, or automation.",
+          "aliases": [
+            "machine learning",
+            "web development",
+            "automation"
+          ]
+        }
+      ],
+      "answers": [
+        {
+          "id": "Q03_A01",
+          "student_label": "S041",
+          "category": "completely_correct",
+          "equivalence_group": "Q03_EQ1",
+          "student_answer": "Python is a high-level, interpreted, general-purpose programming language valued for its simple and readable syntax. It supports both object-oriented and procedural paradigms, ships with a rich standard library, and is platform-independent across operating systems. For example, Python is widely used in machine learning, automation, and web development.",
+          "human_marks": 9.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q03_A02",
+          "student_label": "S042",
+          "category": "completely_correct",
+          "equivalence_group": "Q03_EQ1",
+          "student_answer": "Python is a high-level interpreted language designed for clean, readable code. It offers an extensive standard library and runs as a platform-independent tool on Windows, Linux, and macOS while supporting multiple paradigms. For example, developers commonly use Python for web applications and machine learning.",
+          "human_marks": 9.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q03_A03",
+          "student_label": "S043",
+          "category": "different_wording",
+          "equivalence_group": "Q03_EQ1",
+          "student_answer": "Python is an abstracted, line-by-line executed coding language prized for its clean, human-readable style. Because it ships with extensive built-in modules and runs across multiple operating systems, developers frequently choose it for tasks such as automation and machine learning.",
+          "human_marks": 8.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q03_A04",
+          "student_label": "S044",
+          "category": "different_wording",
+          "equivalence_group": "Q03_EQ1",
+          "student_answer": "As an easy-to-understand programming language executed by an interpreter, Python focuses on straightforward syntax that speeds up development. It bundles a huge collection of built-in libraries and is cross-platform, working on many operating systems. Common real-world uses include data science, scripting automation, and web backends.",
+          "human_marks": 8.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q03_A05",
+          "student_label": "S045",
+          "category": "different_wording",
+          "equivalence_group": "Q03_EQ1",
+          "student_answer": "Developers rely on Python because it is a portable, human-readable programming language running line by line without manual memory management. Its built-in module ecosystem saves effort and supports several coding styles. For instance, teams build AI models and web services with Python.",
+          "human_marks": 8.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q03_A06",
+          "student_label": "S046",
+          "category": "partially_correct",
+          "equivalence_group": "",
+          "student_answer": "Python is a high-level, interpreted programming language with simple and readable syntax. It is easy for beginners to learn and popular for machine learning and web development.",
+          "human_marks": 6.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q03_A07",
+          "student_label": "S047",
+          "category": "partially_correct",
+          "equivalence_group": "",
+          "student_answer": "Python is a high-level programming language that is easy for developers to read and understand. It is very popular among beginners for scripting.",
+          "human_marks": 5.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q03_A08",
+          "student_label": "S048",
+          "category": "partially_correct",
+          "equivalence_group": "",
+          "student_answer": "Python is an interpreted language with a huge standard library and cross-platform portability across Linux and Windows. Developers use it for many tasks.",
+          "human_marks": 6.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q03_A09",
+          "student_label": "S049",
+          "category": "partially_correct",
+          "equivalence_group": "",
+          "student_answer": "Python has simple syntax and a large standard library, making coding faster than lower-level languages.",
+          "human_marks": 4.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q03_A10",
+          "student_label": "S050",
+          "category": "incomplete",
+          "equivalence_group": "",
+          "student_answer": "Python is a popular programming language that is easy to learn.",
+          "human_marks": 2.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q03_A11",
+          "student_label": "S051",
+          "category": "incomplete",
+          "equivalence_group": "",
+          "student_answer": "Python is a high-level interpreted language used in machine learning.",
+          "human_marks": 3.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q03_A12",
+          "student_label": "S052",
+          "category": "incomplete",
+          "equivalence_group": "",
+          "student_answer": "Python is simple and readable.",
+          "human_marks": 2.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q03_A13",
+          "student_label": "S053",
+          "category": "keyword_only",
+          "equivalence_group": "",
+          "student_answer": "high-level, interpreted, readable syntax, standard library, platform-independent",
+          "human_marks": 2.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q03_A14",
+          "student_label": "S054",
+          "category": "keyword_only",
+          "equivalence_group": "",
+          "student_answer": "Python, machine learning, web development, portable, automation",
+          "human_marks": 1.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q03_A15",
+          "student_label": "S055",
+          "category": "incorrect",
+          "equivalence_group": "",
+          "student_answer": "Python is a relational database server hardware device used exclusively to host email servers.",
+          "human_marks": 0.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q03_A16",
+          "student_label": "S056",
+          "category": "incorrect",
+          "equivalence_group": "",
+          "student_answer": "Python is a photo compression format that replaces JPEG images on social media websites.",
+          "human_marks": 0.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q03_A17",
+          "student_label": "S057",
+          "category": "contradictory",
+          "equivalence_group": "",
+          "student_answer": "Python is not a high-level programming language; it is a low-level compiled machine language that is not platform-independent.",
+          "human_marks": 1.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q03_A18",
+          "student_label": "S058",
+          "category": "contradictory",
+          "equivalence_group": "",
+          "student_answer": "Python is a low-level compiled language with complex unreadable syntax and lacks any standard library.",
+          "human_marks": 2.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q03_A19",
+          "student_label": "S059",
+          "category": "irrelevant",
+          "equivalence_group": "",
+          "student_answer": "The water cycle includes evaporation, condensation, precipitation, and collection across Earth's atmosphere.",
+          "human_marks": 0.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q03_A20",
+          "student_label": "S060",
+          "category": "irrelevant",
+          "equivalence_group": "",
+          "student_answer": "Shakespeare wrote Hamlet and Macbeth during the Elizabethan era in England.",
+          "human_marks": 0.0,
+          "label_source": "synthetic_rubric_reference"
+        }
+      ]
+    },
+    {
+      "id": "Q04",
+      "subject": "Operating Systems",
+      "split": "dev",
+      "question": "Explain the difference between a process and a thread in an operating system.",
+      "reference_answer": "A process is an independent program in execution with its own dedicated memory space, code, data, and system resources, making it heavier to create and context switch. A thread is the smallest unit of CPU execution inside a process that shares the parent process's memory space and resources with sibling threads, making threads lightweight with faster context switching and easier communication. For example, a web browser runs as a process containing multiple threads for rendering, networking, and user input.",
+      "max_marks": 10,
+      "rubric": {
+        "Definition": 2,
+        "Explanation": 3,
+        "Important concepts": 3,
+        "Example": 2
+      },
+      "keywords": [
+        "memory space",
+        "lightweight",
+        "context switch",
+        "shared resources",
+        "execution"
+      ],
+      "concepts": [
+        {
+          "name": "Process definition",
+          "description": "A process is an independent program in execution with its own isolated memory space.",
+          "aliases": [
+            "independent program",
+            "own memory"
+          ]
+        },
+        {
+          "name": "Thread definition",
+          "description": "A thread is the smallest unit of CPU execution inside a process.",
+          "aliases": [
+            "lightweight execution unit",
+            "unit of execution"
+          ]
+        },
+        {
+          "name": "Memory sharing",
+          "description": "Threads share the memory space and resources of their parent process while processes are isolated.",
+          "aliases": [
+            "shared memory",
+            "isolated memory"
+          ]
+        },
+        {
+          "name": "Context switch overhead",
+          "description": "Threads are lightweight with faster context switching and lower creation cost than processes.",
+          "aliases": [
+            "faster context switch",
+            "lightweight"
+          ]
+        },
+        {
+          "name": "Example",
+          "description": "Concrete example such as a web browser or word processor using multiple threads.",
+          "aliases": [
+            "web browser",
+            "rendering thread"
+          ]
+        }
+      ],
+      "answers": [
+        {
+          "id": "Q04_A01",
+          "student_label": "S061",
+          "category": "completely_correct",
+          "equivalence_group": "Q04_EQ1",
+          "student_answer": "A process is an independent program in execution that maintains its own isolated memory space and system resources, so creating and context switching processes is relatively heavy. A thread is the smallest unit of CPU execution inside a process; threads share the parent process's memory space and resources, making them lightweight with faster context switching and simpler communication. For example, a web browser process uses separate threads for rendering, networking, and handling user input.",
+          "human_marks": 9.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q04_A02",
+          "student_label": "S062",
+          "category": "completely_correct",
+          "equivalence_group": "Q04_EQ1",
+          "student_answer": "In an OS, a process represents a running program with separate address space and resources, while a thread is a lightweight execution path within that process. Sibling threads share memory and open files, reducing overhead and speeding up context switches compared to processes. For example, a modern browser or text editor uses multiple threads inside one process for responsive UI and background saving.",
+          "human_marks": 9.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q04_A03",
+          "student_label": "S063",
+          "category": "different_wording",
+          "equivalence_group": "Q04_EQ1",
+          "student_answer": "Each running program forms a process owning private memory and resources, which increases the cost of switching between them. Inside a process sit threads\u2014lightweight execution tasks that share the same memory area and resources, so switching among threads is quick and communication is straightforward. A practical instance is a web browser spawning distinct threads to load pages, draw graphics, and read clicks.",
+          "human_marks": 9.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q04_A04",
+          "student_label": "S064",
+          "category": "different_wording",
+          "equivalence_group": "Q04_EQ1",
+          "student_answer": "Processes are isolated execution containers with separate address spaces, making them heavy to spawn or switch. By contrast, a thread is the smallest schedulable task living inside a process and sharing its memory and file descriptors with other threads, allowing rapid context switching. For instance, a word processor can run spell-checking and typing on separate threads.",
+          "human_marks": 8.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q04_A05",
+          "student_label": "S065",
+          "category": "different_wording",
+          "equivalence_group": "Q04_EQ1",
+          "student_answer": "Whereas a process executes independently with dedicated memory allocation, a thread functions as a smaller concurrent unit within that parent process. Because threads share the host memory, they require less overhead and transition faster on the CPU. Consider a browser app running UI updates and network downloads concurrently via threads.",
+          "human_marks": 8.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q04_A06",
+          "student_label": "S066",
+          "category": "partially_correct",
+          "equivalence_group": "",
+          "student_answer": "A process is a program in execution with its own memory space, while a thread is a lightweight unit inside a process. Threads share the process memory space and switch faster than processes.",
+          "human_marks": 6.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q04_A07",
+          "student_label": "S067",
+          "category": "partially_correct",
+          "equivalence_group": "",
+          "student_answer": "A process is heavy and independent, whereas a thread is lightweight and lives inside a process. Threads communicate faster because they share resources.",
+          "human_marks": 5.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q04_A08",
+          "student_label": "S068",
+          "category": "partially_correct",
+          "equivalence_group": "",
+          "student_answer": "Processes have separate memory spaces and resources while threads share memory within the same process. For example, a web browser uses multiple threads.",
+          "human_marks": 6.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q04_A09",
+          "student_label": "S069",
+          "category": "partially_correct",
+          "equivalence_group": "",
+          "student_answer": "A process is an executing program and a thread is a smaller part of a process that runs tasks concurrently.",
+          "human_marks": 4.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q04_A10",
+          "student_label": "S070",
+          "category": "incomplete",
+          "equivalence_group": "",
+          "student_answer": "A process is a program in execution and a thread is lightweight.",
+          "human_marks": 2.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q04_A11",
+          "student_label": "S071",
+          "category": "incomplete",
+          "equivalence_group": "",
+          "student_answer": "Threads share memory inside a process while processes have separate memory.",
+          "human_marks": 3.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q04_A12",
+          "student_label": "S072",
+          "category": "incomplete",
+          "equivalence_group": "",
+          "student_answer": "A thread is smaller than a process.",
+          "human_marks": 1.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q04_A13",
+          "student_label": "S073",
+          "category": "keyword_only",
+          "equivalence_group": "",
+          "student_answer": "process, thread, memory space, lightweight, context switch, shared resources",
+          "human_marks": 2.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q04_A14",
+          "student_label": "S074",
+          "category": "keyword_only",
+          "equivalence_group": "",
+          "student_answer": "isolated memory, execution, web browser, overhead",
+          "human_marks": 1.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q04_A15",
+          "student_label": "S075",
+          "category": "incorrect",
+          "equivalence_group": "",
+          "student_answer": "A process is an external USB storage device while a thread is a physical copper wire connecting RAM to the screen.",
+          "human_marks": 0.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q04_A16",
+          "student_label": "S076",
+          "category": "incorrect",
+          "equivalence_group": "",
+          "student_answer": "Processes only exist in printers and threads are HTML tags used for styling web pages.",
+          "human_marks": 0.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q04_A17",
+          "student_label": "S077",
+          "category": "contradictory",
+          "equivalence_group": "",
+          "student_answer": "A process is lightweight with faster context switching than a thread, and processes always share the exact same memory space while threads do not share resources.",
+          "human_marks": 1.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q04_A18",
+          "student_label": "S078",
+          "category": "contradictory",
+          "equivalence_group": "",
+          "student_answer": "Threads cannot share memory space with other threads in the same process and are heavier to context switch than independent processes.",
+          "human_marks": 1.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q04_A19",
+          "student_label": "S079",
+          "category": "irrelevant",
+          "equivalence_group": "",
+          "student_answer": "Photosynthesis produces oxygen as a byproduct in green plant leaves exposed to light.",
+          "human_marks": 0.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q04_A20",
+          "student_label": "S080",
+          "category": "irrelevant",
+          "equivalence_group": "",
+          "student_answer": "The Pythagorean theorem states that in a right triangle a^2 + b^2 = c^2.",
+          "human_marks": 0.0,
+          "label_source": "synthetic_rubric_reference"
+        }
+      ]
+    },
+    {
+      "id": "Q05",
+      "subject": "Computer Networks",
+      "split": "dev",
+      "question": "Compare TCP and UDP protocols and give an example of where each is used.",
+      "reference_answer": "TCP (Transmission Control Protocol) is a connection-oriented, reliable transport-layer protocol that guarantees ordered, error-free delivery using acknowledgements, flow control, and retransmission, making it slower with higher overhead. UDP (User Datagram Protocol) is a connectionless, unreliable protocol without delivery guarantees or retransmission, offering faster, low-latency transmission. For example, TCP is used for HTTP/HTTPS and email, while UDP is used for video streaming, VoIP, and online gaming.",
+      "max_marks": 10,
+      "rubric": {
+        "Definition": 2,
+        "Explanation": 3,
+        "Important concepts": 3,
+        "Example": 2
+      },
+      "keywords": [
+        "connection-oriented",
+        "reliable",
+        "connectionless",
+        "retransmission",
+        "low-latency"
+      ],
+      "concepts": [
+        {
+          "name": "TCP properties",
+          "description": "TCP is connection-oriented and reliable, ensuring ordered delivery via acknowledgements and retransmission.",
+          "aliases": [
+            "connection-oriented",
+            "reliable delivery"
+          ]
+        },
+        {
+          "name": "UDP properties",
+          "description": "UDP is connectionless and unreliable without guaranteed delivery or retransmission.",
+          "aliases": [
+            "connectionless",
+            "best-effort"
+          ]
+        },
+        {
+          "name": "Speed and overhead tradeoff",
+          "description": "UDP offers lower overhead and faster low-latency transmission than TCP.",
+          "aliases": [
+            "faster",
+            "low latency",
+            "higher overhead"
+          ]
+        },
+        {
+          "name": "TCP example",
+          "description": "Applications needing reliability such as HTTP, HTTPS, FTP, or email.",
+          "aliases": [
+            "HTTP",
+            "HTTPS",
+            "email",
+            "FTP"
+          ]
+        },
+        {
+          "name": "UDP example",
+          "description": "Real-time applications such as VoIP, video streaming, DNS, or online gaming.",
+          "aliases": [
+            "video streaming",
+            "VoIP",
+            "online gaming",
+            "DNS"
+          ]
+        }
+      ],
+      "answers": [
+        {
+          "id": "Q05_A01",
+          "student_label": "S081",
+          "category": "completely_correct",
+          "equivalence_group": "Q05_EQ1",
+          "student_answer": "TCP is a connection-oriented, reliable transport protocol that guarantees ordered delivery through acknowledgements, flow control, and retransmission, which adds overhead and makes it slower. UDP is a connectionless, unreliable protocol with no delivery guarantees or retransmission, giving it lower overhead and faster low-latency transmission. For example, TCP is used for HTTP/HTTPS and email, whereas UDP is used for video streaming, VoIP, and online gaming.",
+          "human_marks": 9.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q05_A02",
+          "student_label": "S082",
+          "category": "completely_correct",
+          "equivalence_group": "Q05_EQ1",
+          "student_answer": "TCP establishes a connection and ensures reliable, error-free, in-order packet delivery with retransmission and acknowledgements, resulting in higher overhead. UDP skips connection setup and guarantees, trading reliability for fast, low-latency delivery. For example, web browsing (HTTPS) and file transfer use TCP, while live streaming and DNS queries rely on UDP.",
+          "human_marks": 9.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q05_A03",
+          "student_label": "S083",
+          "category": "different_wording",
+          "equivalence_group": "Q05_EQ1",
+          "student_answer": "Transmission Control Protocol builds a session before sending packets and verifies that every piece arrives accurately and in sequence, resending lost segments at the cost of extra delay. User Datagram Protocol transmits messages immediately without handshakes or recovery checks, making it lightweight and quick for real-time tasks. Web pages and email depend on TCP, whereas online multiplayer games and VoIP calls prefer UDP.",
+          "human_marks": 9.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q05_A04",
+          "student_label": "S084",
+          "category": "different_wording",
+          "equivalence_group": "Q05_EQ1",
+          "student_answer": "TCP emphasizes accuracy over speed: it is session-based, confirms receipt, orders packets properly, and resends dropped data, incurring overhead. UDP emphasizes speed over accuracy: it sends independent datagrams with no connection setup or packet recovery, achieving minimal latency. Consider HTTPS and FTP for TCP, and live video calls or gaming for UDP.",
+          "human_marks": 8.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q05_A05",
+          "student_label": "S085",
+          "category": "different_wording",
+          "equivalence_group": "Q05_EQ1",
+          "student_answer": "While TCP operates as a dependable, connection-based protocol ensuring complete ordered delivery through retries, UDP behaves as a lightweight connectionless protocol without guarantees so packets travel rapidly with little delay. Practical uses include email and HTTP/HTTPS over TCP, and streaming video or VoIP over UDP.",
+          "human_marks": 8.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q05_A06",
+          "student_label": "S086",
+          "category": "partially_correct",
+          "equivalence_group": "",
+          "student_answer": "TCP is connection-oriented and reliable using acknowledgements and retransmission, while UDP is connectionless and faster with lower overhead. It does not guarantee packet arrival.",
+          "human_marks": 6.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q05_A07",
+          "student_label": "S087",
+          "category": "partially_correct",
+          "equivalence_group": "",
+          "student_answer": "TCP is reliable and slower because it checks errors, while UDP is unreliable and fast. For example, HTTP uses TCP.",
+          "human_marks": 5.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q05_A08",
+          "student_label": "S088",
+          "category": "partially_correct",
+          "equivalence_group": "",
+          "student_answer": "TCP guarantees reliable ordered delivery using connections and retransmissions, whereas UDP sends data without connections for speed. For example, email uses TCP and video streaming uses UDP.",
+          "human_marks": 7.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q05_A09",
+          "student_label": "S089",
+          "category": "partially_correct",
+          "equivalence_group": "",
+          "student_answer": "TCP is used for web pages and UDP is used for online games because UDP is faster.",
+          "human_marks": 4.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q05_A10",
+          "student_label": "S090",
+          "category": "incomplete",
+          "equivalence_group": "",
+          "student_answer": "TCP is reliable and UDP is unreliable.",
+          "human_marks": 2.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q05_A11",
+          "student_label": "S091",
+          "category": "incomplete",
+          "equivalence_group": "",
+          "student_answer": "TCP is connection-oriented while UDP is connectionless and faster.",
+          "human_marks": 3.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q05_A12",
+          "student_label": "S092",
+          "category": "incomplete",
+          "equivalence_group": "",
+          "student_answer": "Both TCP and UDP are transport layer protocols.",
+          "human_marks": 2.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q05_A13",
+          "student_label": "S093",
+          "category": "keyword_only",
+          "equivalence_group": "",
+          "student_answer": "connection-oriented, reliable, connectionless, retransmission, low-latency",
+          "human_marks": 2.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q05_A14",
+          "student_label": "S094",
+          "category": "keyword_only",
+          "equivalence_group": "",
+          "student_answer": "TCP, UDP, HTTP, VoIP, gaming, streaming",
+          "human_marks": 1.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q05_A15",
+          "student_label": "S095",
+          "category": "incorrect",
+          "equivalence_group": "",
+          "student_answer": "TCP is an operating system scheduling algorithm and UDP is a graphics shader language for GPUs.",
+          "human_marks": 0.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q05_A16",
+          "student_label": "S096",
+          "category": "incorrect",
+          "equivalence_group": "",
+          "student_answer": "TCP and UDP are SQL commands used to create primary keys inside relational tables.",
+          "human_marks": 0.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q05_A17",
+          "student_label": "S097",
+          "category": "contradictory",
+          "equivalence_group": "",
+          "student_answer": "TCP is connectionless, unreliable, and faster than UDP with no retransmission, while UDP is connection-oriented and guarantees ordered delivery.",
+          "human_marks": 1.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q05_A18",
+          "student_label": "S098",
+          "category": "contradictory",
+          "equivalence_group": "",
+          "student_answer": "UDP is slower and reliable using acknowledgements, whereas TCP is unreliable and used mainly for DNS and gaming.",
+          "human_marks": 1.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q05_A19",
+          "student_label": "S099",
+          "category": "irrelevant",
+          "equivalence_group": "",
+          "student_answer": "Supply and demand curves intersect at the market equilibrium price in economics.",
+          "human_marks": 0.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q05_A20",
+          "student_label": "S100",
+          "category": "irrelevant",
+          "equivalence_group": "",
+          "student_answer": "Plate tectonics explains how earthquakes and volcanic eruptions happen along fault lines.",
+          "human_marks": 0.0,
+          "label_source": "synthetic_rubric_reference"
+        }
+      ]
+    },
+    {
+      "id": "Q06",
+      "subject": "Database Normalization",
+      "split": "dev",
+      "question": "Explain database normalization (1NF, 2NF, 3NF) and why it is needed.",
+      "reference_answer": "Database normalization is the process of organizing relational tables to reduce data redundancy and eliminate update, insertion, and deletion anomalies, thereby improving data integrity. First Normal Form (1NF) requires atomic values with no repeating groups. Second Normal Form (2NF) removes partial dependencies on a composite primary key. Third Normal Form (3NF) removes transitive dependencies where non-key attributes depend on other non-key attributes. For example, splitting a student-course table into separate Student, Course, and Enrollment tables achieves normalization.",
+      "max_marks": 10,
+      "rubric": {
+        "Definition": 2,
+        "Explanation": 3,
+        "Important concepts": 3,
+        "Example": 2
+      },
+      "keywords": [
+        "redundancy",
+        "anomalies",
+        "1NF",
+        "2NF",
+        "3NF",
+        "atomic",
+        "partial dependency",
+        "transitive dependency"
+      ],
+      "concepts": [
+        {
+          "name": "Normalization purpose",
+          "description": "Organizing relational tables to reduce redundancy and eliminate insertion, update, and deletion anomalies.",
+          "aliases": [
+            "reduce duplication",
+            "avoid anomalies",
+            "data integrity"
+          ]
+        },
+        {
+          "name": "First Normal Form (1NF)",
+          "description": "1NF requires atomic indivisible values and no repeating groups or multi-valued attributes.",
+          "aliases": [
+            "1NF",
+            "atomic values"
+          ]
+        },
+        {
+          "name": "Second Normal Form (2NF)",
+          "description": "2NF eliminates partial dependencies so non-key columns depend on the whole composite key.",
+          "aliases": [
+            "2NF",
+            "partial dependency"
+          ]
+        },
+        {
+          "name": "Third Normal Form (3NF)",
+          "description": "3NF removes transitive dependencies between non-key attributes.",
+          "aliases": [
+            "3NF",
+            "transitive dependency"
+          ]
+        },
+        {
+          "name": "Example",
+          "description": "Splitting a combined table such as student-course into separate normalized tables.",
+          "aliases": [
+            "separate tables",
+            "student table",
+            "employee table"
+          ]
+        }
+      ],
+      "answers": [
+        {
+          "id": "Q06_A01",
+          "student_label": "S101",
+          "category": "completely_correct",
+          "equivalence_group": "Q06_EQ1",
+          "student_answer": "Database normalization organizes relational tables to reduce data redundancy and prevent insertion, update, and deletion anomalies while preserving data integrity. In 1NF, every column holds atomic values with no repeating groups. In 2NF, all partial dependencies on a composite primary key are removed. In 3NF, transitive dependencies among non-key attributes are eliminated. For example, splitting a combined student-course table into Student, Course, and Enrollment tables normalizes the schema.",
+          "human_marks": 9.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q06_A02",
+          "student_label": "S102",
+          "category": "completely_correct",
+          "equivalence_group": "Q06_EQ1",
+          "student_answer": "Normalization is a design technique that minimizes duplicate records and avoids update, insert, and delete anomalies. 1NF enforces atomic values without multi-valued cells. 2NF ensures non-key fields depend fully on the whole primary key (no partial dependency). 3NF removes transitive dependencies between non-key columns. For example, separating customer details from an orders table avoids repeating customer addresses.",
+          "human_marks": 9.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q06_A03",
+          "student_label": "S103",
+          "category": "different_wording",
+          "equivalence_group": "Q06_EQ1",
+          "student_answer": "Relational normalization restructures tables to avoid repeated facts and fix insert, modify, and delete inconsistencies, ensuring accurate records. First Normal Form demands single indivisible entries per cell. Second Normal Form removes attributes tied to only part of a compound key. Third Normal Form clears indirect chains where one non-key column determines another. For instance, decomposing a single school spreadsheet into separate Student and Course tables demonstrates this.",
+          "human_marks": 9.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q06_A04",
+          "student_label": "S104",
+          "category": "different_wording",
+          "equivalence_group": "Q06_EQ1",
+          "student_answer": "To cut down repetition and preserve consistency against update or deletion faults, database schemas undergo normalization. Level 1NF forbids multi-value cells by enforcing atomicity; level 2NF drops partial reliance on part of a composite key; level 3NF drops indirect reliance among non-key columns. Breaking an employee-department table into Employee and Department tables is a classic illustration.",
+          "human_marks": 8.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q06_A05",
+          "student_label": "S105",
+          "category": "different_wording",
+          "equivalence_group": "Q06_EQ1",
+          "student_answer": "Normalization splits bloated tables systematically to curb duplication and anomalies. 1NF mandates atomic fields, 2NF eliminates partial key dependencies, and 3NF gets rid of transitive relationships across non-key fields. Consider storing Student and Course records in distinct linked tables instead of one giant table.",
+          "human_marks": 8.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q06_A06",
+          "student_label": "S106",
+          "category": "partially_correct",
+          "equivalence_group": "",
+          "student_answer": "Database normalization reduces data redundancy and removes update, insertion, and deletion anomalies. 1NF requires atomic values, 2NF removes partial dependency, and 3NF removes transitive dependency.",
+          "human_marks": 6.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q06_A07",
+          "student_label": "S107",
+          "category": "partially_correct",
+          "equivalence_group": "",
+          "student_answer": "Normalization removes duplicate data to keep databases consistent. 1NF means single atomic values in every cell and 2NF removes partial dependencies on composite keys.",
+          "human_marks": 5.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q06_A08",
+          "student_label": "S108",
+          "category": "partially_correct",
+          "equivalence_group": "",
+          "student_answer": "Normalization avoids redundancy and anomalies. 1NF keeps atomic values and 3NF removes transitive dependencies. For example, we split a student table into separate tables.",
+          "human_marks": 6.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q06_A09",
+          "student_label": "S109",
+          "category": "partially_correct",
+          "equivalence_group": "",
+          "student_answer": "Normalization organizes tables to reduce redundancy and improve integrity across 1NF, 2NF, and 3NF.",
+          "human_marks": 4.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q06_A10",
+          "student_label": "S110",
+          "category": "incomplete",
+          "equivalence_group": "",
+          "student_answer": "Normalization reduces duplicate data in a database.",
+          "human_marks": 2.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q06_A11",
+          "student_label": "S111",
+          "category": "incomplete",
+          "equivalence_group": "",
+          "student_answer": "1NF uses atomic values and 2NF removes partial dependency.",
+          "human_marks": 3.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q06_A12",
+          "student_label": "S112",
+          "category": "incomplete",
+          "equivalence_group": "",
+          "student_answer": "It is a process of splitting tables into 1NF, 2NF, and 3NF.",
+          "human_marks": 2.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q06_A13",
+          "student_label": "S113",
+          "category": "keyword_only",
+          "equivalence_group": "",
+          "student_answer": "redundancy, anomalies, 1NF, 2NF, 3NF, atomic, partial dependency, transitive dependency",
+          "human_marks": 2.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q06_A14",
+          "student_label": "S114",
+          "category": "keyword_only",
+          "equivalence_group": "",
+          "student_answer": "normalization, integrity, composite key, tables",
+          "human_marks": 1.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q06_A15",
+          "student_label": "S115",
+          "category": "incorrect",
+          "equivalence_group": "",
+          "student_answer": "Normalization is a sorting algorithm that arranges array elements in ascending numerical order.",
+          "human_marks": 0.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q06_A16",
+          "student_label": "S116",
+          "category": "incorrect",
+          "equivalence_group": "",
+          "student_answer": "1NF, 2NF, and 3NF are wireless Wi-Fi encryption standards defined by IEEE for router antennas.",
+          "human_marks": 0.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q06_A17",
+          "student_label": "S117",
+          "category": "contradictory",
+          "equivalence_group": "",
+          "student_answer": "Database normalization increases data redundancy and intentionally introduces update and deletion anomalies. 1NF allows repeating multi-valued groups.",
+          "human_marks": 1.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q06_A18",
+          "student_label": "S118",
+          "category": "contradictory",
+          "equivalence_group": "",
+          "student_answer": "Normalization disables data integrity checks and 3NF keeps transitive dependencies intact while avoiding separate tables.",
+          "human_marks": 2.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q06_A19",
+          "student_label": "S119",
+          "category": "irrelevant",
+          "equivalence_group": "",
+          "student_answer": "A volcano erupts when magma rises through cracks in the Earth's crust.",
+          "human_marks": 0.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q06_A20",
+          "student_label": "S120",
+          "category": "irrelevant",
+          "equivalence_group": "",
+          "student_answer": "Basketball teams score two points for regular shots and three points beyond the arc.",
+          "human_marks": 0.0,
+          "label_source": "synthetic_rubric_reference"
+        }
+      ]
+    },
+    {
+      "id": "Q07",
+      "subject": "OOP",
+      "split": "test",
+      "question": "Explain the four main pillars of Object-Oriented Programming with examples.",
+      "reference_answer": "The four pillars of Object-Oriented Programming (OOP) are encapsulation, inheritance, polymorphism, and abstraction. Encapsulation bundles data and methods together and hides internal state using access modifiers. Inheritance allows a child class to reuse and extend properties of a parent class. Polymorphism lets the same interface or method name behave differently across types via overriding or overloading. Abstraction hides complex implementation details and exposes only essential features. For example, a Car class inherits from Vehicle, hides engine internals, and overrides a start() method.",
+      "max_marks": 10,
+      "rubric": {
+        "Definition": 2,
+        "Explanation": 3,
+        "Important concepts": 3,
+        "Example": 2
+      },
+      "keywords": [
+        "encapsulation",
+        "inheritance",
+        "polymorphism",
+        "abstraction",
+        "reusability"
+      ],
+      "concepts": [
+        {
+          "name": "Encapsulation",
+          "description": "Bundling data and methods together and restricting direct access via data hiding.",
+          "aliases": [
+            "data hiding",
+            "information hiding"
+          ]
+        },
+        {
+          "name": "Inheritance",
+          "description": "Child class reusing and extending attributes and methods of a parent class.",
+          "aliases": [
+            "reusability",
+            "subclass",
+            "extends"
+          ]
+        },
+        {
+          "name": "Polymorphism",
+          "description": "Same method or interface behaving in multiple forms via overriding or overloading.",
+          "aliases": [
+            "multiple forms",
+            "overriding",
+            "overloading"
+          ]
+        },
+        {
+          "name": "Abstraction",
+          "description": "Hiding complex implementation details and showing only essential interfaces.",
+          "aliases": [
+            "hiding complexity",
+            "essential features"
+          ]
+        },
+        {
+          "name": "Example",
+          "description": "Concrete class hierarchy example such as Vehicle/Car or Animal/Dog.",
+          "aliases": [
+            "Vehicle",
+            "Car",
+            "Animal",
+            "banking"
+          ]
+        }
+      ],
+      "answers": [
+        {
+          "id": "Q07_A01",
+          "student_label": "S121",
+          "category": "completely_correct",
+          "equivalence_group": "Q07_EQ1",
+          "student_answer": "The four main pillars of OOP are encapsulation, inheritance, polymorphism, and abstraction. Encapsulation binds data and methods inside a class and restricts direct access to internal state. Inheritance lets a subclass reuse and extend features from a parent class. Polymorphism enables one method name to take multiple forms through overriding or overloading. Abstraction hides complex implementation logic and exposes only essential interfaces. For example, a Car class can inherit from Vehicle, hide private engine fields, and override start().",
+          "human_marks": 9.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q07_A02",
+          "student_label": "S122",
+          "category": "completely_correct",
+          "equivalence_group": "Q07_EQ1",
+          "student_answer": "Object-Oriented Programming relies on four principles: encapsulation wraps data with behavior for data hiding; inheritance supports code reuse when a child class derives from a base class; polymorphism allows one interface to work differently across classes via method overriding or overloading; and abstraction exposes key operations while hiding complexity. For example, banking software models accounts with private balance fields and subclasses like SavingsAccount.",
+          "human_marks": 9.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q07_A03",
+          "student_label": "S123",
+          "category": "different_wording",
+          "equivalence_group": "Q07_EQ1",
+          "student_answer": "OOP is structured around four foundational ideas. Information hiding (encapsulation) groups variables with their functions while guarding direct edits. Subclassing (inheritance) promotes reusability by letting specialized classes derive properties from general ones. Multiple forms (polymorphism) lets identically named routines act differently depending on the object. Simplifying interfaces (abstraction) conceals intricate internals so callers see only what matters. For instance, a Car derived from Vehicle hides internal engine mechanics and customizes start behavior.",
+          "human_marks": 9.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q07_A04",
+          "student_label": "S124",
+          "category": "different_wording",
+          "equivalence_group": "Q07_EQ1",
+          "student_answer": "Modern OOP uses four core pillars: wrapping state and routines safely (encapsulation), deriving new classes to reuse existing code (inheritance), enabling a single method signature to adapt across object types via overloading or overriding (polymorphism), and masking low-level implementation details behind clean interfaces (abstraction). A common illustration is a banking account hierarchy with protected balances.",
+          "human_marks": 8.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q07_A05",
+          "student_label": "S125",
+          "category": "different_wording",
+          "equivalence_group": "Q07_EQ1",
+          "student_answer": "Four principles define object-oriented design: protecting fields alongside their methods (encapsulation), extending parent classes for reusability (inheritance), allowing shared method names to show varied behaviors (polymorphism), and showing only necessary controls while hiding internal complexity (abstraction). Consider an Animal base class extended by Dog with its own sound method.",
+          "human_marks": 8.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q07_A06",
+          "student_label": "S126",
+          "category": "partially_correct",
+          "equivalence_group": "",
+          "student_answer": "The four pillars of OOP are encapsulation, inheritance, polymorphism, and abstraction. Encapsulation hides internal data inside classes, inheritance lets child classes reuse parent features, polymorphism allows multiple forms, and abstraction hides complexity.",
+          "human_marks": 6.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q07_A07",
+          "student_label": "S127",
+          "category": "partially_correct",
+          "equivalence_group": "",
+          "student_answer": "OOP includes encapsulation for data hiding, inheritance for code reusability from parent classes, and polymorphism for method overriding. For example, Car inherits from Vehicle.",
+          "human_marks": 5.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q07_A08",
+          "student_label": "S128",
+          "category": "partially_correct",
+          "equivalence_group": "",
+          "student_answer": "Encapsulation binds data and methods together and inheritance allows a subclass to reuse attributes from a parent class.",
+          "human_marks": 4.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q07_A09",
+          "student_label": "S129",
+          "category": "partially_correct",
+          "equivalence_group": "",
+          "student_answer": "Polymorphism allows one method name to act differently via overriding, abstraction hides implementation complexity, and encapsulation protects internal fields.",
+          "human_marks": 6.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q07_A10",
+          "student_label": "S130",
+          "category": "incomplete",
+          "equivalence_group": "",
+          "student_answer": "OOP has encapsulation, inheritance, polymorphism, and abstraction.",
+          "human_marks": 2.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q07_A11",
+          "student_label": "S131",
+          "category": "incomplete",
+          "equivalence_group": "",
+          "student_answer": "Encapsulation hides data and inheritance reuses code.",
+          "human_marks": 3.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q07_A12",
+          "student_label": "S132",
+          "category": "incomplete",
+          "equivalence_group": "",
+          "student_answer": "Object-oriented programming uses classes and objects.",
+          "human_marks": 2.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q07_A13",
+          "student_label": "S133",
+          "category": "keyword_only",
+          "equivalence_group": "",
+          "student_answer": "encapsulation, inheritance, polymorphism, abstraction, overriding, reusability",
+          "human_marks": 2.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q07_A14",
+          "student_label": "S134",
+          "category": "keyword_only",
+          "equivalence_group": "",
+          "student_answer": "data hiding, subclass, overloading, Vehicle, Car",
+          "human_marks": 1.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q07_A15",
+          "student_label": "S135",
+          "category": "incorrect",
+          "equivalence_group": "",
+          "student_answer": "The four pillars of OOP are HDMI, USB, Bluetooth, and Ethernet connectors on a laptop.",
+          "human_marks": 0.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q07_A16",
+          "student_label": "S136",
+          "category": "incorrect",
+          "equivalence_group": "",
+          "student_answer": "OOP pillars refer to CPU clock speed, RAM latency, SSD cache, and screen resolution.",
+          "human_marks": 0.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q07_A17",
+          "student_label": "S137",
+          "category": "contradictory",
+          "equivalence_group": "",
+          "student_answer": "Inheritance prevents code reusability and encapsulation exposes all internal state publicly without data hiding. Abstraction reveals every complex detail.",
+          "human_marks": 1.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q07_A18",
+          "student_label": "S138",
+          "category": "contradictory",
+          "equivalence_group": "",
+          "student_answer": "OOP disables polymorphism and abstraction while forbidding child classes from extending parent classes.",
+          "human_marks": 2.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q07_A19",
+          "student_label": "S139",
+          "category": "irrelevant",
+          "equivalence_group": "",
+          "student_answer": "The Amazon Rainforest produces significant biodiversity and regulates South American climate.",
+          "human_marks": 0.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q07_A20",
+          "student_label": "S140",
+          "category": "irrelevant",
+          "equivalence_group": "",
+          "student_answer": "Boiling water at sea level occurs at 100 degrees Celsius or 212 degrees Fahrenheit.",
+          "human_marks": 0.0,
+          "label_source": "synthetic_rubric_reference"
+        }
+      ]
+    },
+    {
+      "id": "Q08",
+      "subject": "Algorithms",
+      "split": "test",
+      "question": "Explain Binary Search, its prerequisites, time complexity, and an example.",
+      "reference_answer": "Binary Search is a divide-and-conquer searching algorithm that locates a target value by repeatedly comparing it with the middle element and discarding half of the search space. Its main prerequisite is that the array or list must be sorted. It achieves O(log n) time complexity in the average and worst cases and O(1) auxiliary space iteratively. For example, finding 23 in [5, 12, 23, 38, 56] checks the middle element 23 and returns its index immediately.",
+      "max_marks": 10,
+      "rubric": {
+        "Definition": 2,
+        "Explanation": 3,
+        "Important concepts": 3,
+        "Example": 2
+      },
+      "keywords": [
+        "sorted",
+        "middle",
+        "half",
+        "O(log n)",
+        "divide-and-conquer"
+      ],
+      "concepts": [
+        {
+          "name": "Binary search mechanism",
+          "description": "Divide-and-conquer algorithm comparing target with middle element and halving the search space.",
+          "aliases": [
+            "middle element",
+            "discard half",
+            "halving"
+          ]
+        },
+        {
+          "name": "Sorted prerequisite",
+          "description": "The input array or list must be sorted before applying binary search.",
+          "aliases": [
+            "must be sorted",
+            "ordered array"
+          ]
+        },
+        {
+          "name": "Time complexity O(log n)",
+          "description": "Runs in O(log n) logarithmic time complexity in average and worst cases.",
+          "aliases": [
+            "O(log n)",
+            "logarithmic time"
+          ]
+        },
+        {
+          "name": "Example",
+          "description": "Concrete step-by-step search on a sorted list or dictionary lookup.",
+          "aliases": [
+            "sorted list",
+            "dictionary",
+            "array"
+          ]
+        }
+      ],
+      "answers": [
+        {
+          "id": "Q08_A01",
+          "student_label": "S141",
+          "category": "completely_correct",
+          "equivalence_group": "Q08_EQ1",
+          "student_answer": "Binary Search is a divide-and-conquer algorithm that finds a target by comparing it with the middle element and discarding half of the remaining search range each step. Its prerequisite is that the array must be sorted first. Its time complexity is O(log n) in average and worst cases with O(1) iterative space. For example, searching for 23 in the sorted array [5, 12, 23, 38, 56] checks the middle item 23 and finds it directly.",
+          "human_marks": 9.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q08_A02",
+          "student_label": "S142",
+          "category": "completely_correct",
+          "equivalence_group": "Q08_EQ1",
+          "student_answer": "Binary search repeatedly splits a sorted list in half, comparing the target against the middle value to decide whether to continue left or right. The data must be sorted before searching. Because half the elements are eliminated per comparison, runtime is O(log n). For example, looking up a word in a sorted dictionary or finding 12 in [5, 12, 23, 38] illustrates binary search.",
+          "human_marks": 9.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q08_A03",
+          "student_label": "S143",
+          "category": "different_wording",
+          "equivalence_group": "Q08_EQ1",
+          "student_answer": "Using divide-and-conquer, binary search checks the center entry of an already ordered collection and eliminates either the upper or lower half until locating the key. Ordering the elements beforehand is mandatory. Shrinking the region by half each round yields logarithmic O(log n) growth rate. A real-world instance is searching a sorted array like [5, 12, 23, 38, 56] or flipping to the middle of a dictionary.",
+          "human_marks": 9.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q08_A04",
+          "student_label": "S144",
+          "category": "different_wording",
+          "equivalence_group": "Q08_EQ1",
+          "student_answer": "Binary search locates an item inside an ordered sequence by repeatedly inspecting the midpoint and discarding the irrelevant side. Without sorted input, it cannot work properly. Its efficiency is logarithmic, O(log n), making it fast on large lists. For instance, locating a contact name in a sorted phone book halves the remaining pages at each step.",
+          "human_marks": 8.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q08_A05",
+          "student_label": "S145",
+          "category": "different_wording",
+          "equivalence_group": "Q08_EQ1",
+          "student_answer": "Required to operate on sorted data, binary search tests the middle element and narrows the search interval by fifty percent every iteration. This halving approach achieves O(log n) runtime. Consider searching for a number in a sorted library catalog or ordered list.",
+          "human_marks": 8.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q08_A06",
+          "student_label": "S146",
+          "category": "partially_correct",
+          "equivalence_group": "",
+          "student_answer": "Binary search compares the target with the middle element and discards half of the list each step. The array must be sorted first, and the time complexity is O(log n).",
+          "human_marks": 6.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q08_A07",
+          "student_label": "S147",
+          "category": "partially_correct",
+          "equivalence_group": "",
+          "student_answer": "Binary search works on a sorted array by checking the middle element and dividing the array in half until found. For example, finding a number in a sorted array.",
+          "human_marks": 5.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q08_A08",
+          "student_label": "S148",
+          "category": "partially_correct",
+          "equivalence_group": "",
+          "student_answer": "Binary search splits a list in half and runs in O(log n) time.",
+          "human_marks": 4.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q08_A09",
+          "student_label": "S149",
+          "category": "partially_correct",
+          "equivalence_group": "",
+          "student_answer": "It is a divide-and-conquer search algorithm requiring sorted data to find a target element faster than linear search.",
+          "human_marks": 5.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q08_A10",
+          "student_label": "S150",
+          "category": "incomplete",
+          "equivalence_group": "",
+          "student_answer": "Binary search needs a sorted array.",
+          "human_marks": 2.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q08_A11",
+          "student_label": "S151",
+          "category": "incomplete",
+          "equivalence_group": "",
+          "student_answer": "Binary search compares with the middle element and runs in O(log n).",
+          "human_marks": 3.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q08_A12",
+          "student_label": "S152",
+          "category": "incomplete",
+          "equivalence_group": "",
+          "student_answer": "It is a fast searching algorithm.",
+          "human_marks": 2.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q08_A13",
+          "student_label": "S153",
+          "category": "keyword_only",
+          "equivalence_group": "",
+          "student_answer": "sorted, middle, half, O(log n), divide-and-conquer",
+          "human_marks": 2.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q08_A14",
+          "student_label": "S154",
+          "category": "keyword_only",
+          "equivalence_group": "",
+          "student_answer": "binary search, array, logarithmic, target",
+          "human_marks": 1.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q08_A15",
+          "student_label": "S155",
+          "category": "incorrect",
+          "equivalence_group": "",
+          "student_answer": "Binary search converts decimal integers to hexadecimal strings using GPU shaders.",
+          "human_marks": 0.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q08_A16",
+          "student_label": "S156",
+          "category": "incorrect",
+          "equivalence_group": "",
+          "student_answer": "Binary search is a database backup tool that compresses video logs on magnetic tapes.",
+          "human_marks": 0.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q08_A17",
+          "student_label": "S157",
+          "category": "contradictory",
+          "equivalence_group": "",
+          "student_answer": "Binary search works on unsorted random arrays without requiring sorting and has O(n^2) linear-quadratic runtime instead of O(log n).",
+          "human_marks": 1.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q08_A18",
+          "student_label": "S158",
+          "category": "contradictory",
+          "equivalence_group": "",
+          "student_answer": "Binary search never discards half of the search space; it checks elements sequentially and requires an unsorted list.",
+          "human_marks": 2.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q08_A19",
+          "student_label": "S159",
+          "category": "irrelevant",
+          "equivalence_group": "",
+          "student_answer": "The Eiffel Tower is located in Paris and was built for the 1889 World's Fair.",
+          "human_marks": 0.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q08_A20",
+          "student_label": "S160",
+          "category": "irrelevant",
+          "equivalence_group": "",
+          "student_answer": "DNA is composed of four nucleotides: adenine, thymine, cytosine, and guanine.",
+          "human_marks": 0.0,
+          "label_source": "synthetic_rubric_reference"
+        }
+      ]
+    },
+    {
+      "id": "Q09",
+      "subject": "Data Structures",
+      "split": "test",
+      "question": "Explain the Queue data structure, its operations, common variants, and an example.",
+      "reference_answer": "A queue is a linear data structure that follows the First In, First Out (FIFO) principle, where the first inserted element is removed first. Its main operations are enqueue (inserting at the rear), dequeue (removing from the front), and peek/front (viewing the front element), typically running in O(1) time. Common variants include circular queue, priority queue, and deque. For example, queues are used in CPU scheduling, printer job spooling, and breadth-first search (BFS).",
+      "max_marks": 10,
+      "rubric": {
+        "Definition": 2,
+        "Explanation": 3,
+        "Important concepts": 3,
+        "Example": 2
+      },
+      "keywords": [
+        "FIFO",
+        "enqueue",
+        "dequeue",
+        "circular queue",
+        "priority queue"
+      ],
+      "concepts": [
+        {
+          "name": "Queue definition",
+          "description": "Linear data structure following First In First Out (FIFO) principle.",
+          "aliases": [
+            "FIFO",
+            "first in first out"
+          ]
+        },
+        {
+          "name": "Enqueue and dequeue",
+          "description": "Enqueue inserts at the rear and dequeue removes from the front.",
+          "aliases": [
+            "insert rear",
+            "remove front",
+            "O(1)"
+          ]
+        },
+        {
+          "name": "Queue variants",
+          "description": "Variants include circular queue, priority queue, and double-ended queue (deque).",
+          "aliases": [
+            "circular queue",
+            "priority queue",
+            "deque"
+          ]
+        },
+        {
+          "name": "Example",
+          "description": "Applications such as CPU scheduling, printer spooling, or BFS.",
+          "aliases": [
+            "CPU scheduling",
+            "printer",
+            "BFS"
+          ]
+        }
+      ],
+      "answers": [
+        {
+          "id": "Q09_A01",
+          "student_label": "S161",
+          "category": "completely_correct",
+          "equivalence_group": "Q09_EQ1",
+          "student_answer": "A queue is a linear data structure following the First In, First Out (FIFO) principle where the earliest element inserted is removed first. Core operations are enqueue to insert at the rear, dequeue to remove from the front, and front/peek to inspect the first item in O(1) time. Common variants include circular queue, priority queue, and deque. For example, operating systems use queues for CPU scheduling, printer spooling, and BFS.",
+          "human_marks": 9.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q09_A02",
+          "student_label": "S162",
+          "category": "completely_correct",
+          "equivalence_group": "Q09_EQ1",
+          "student_answer": "Queue is a linear structure obeying FIFO order. Enqueue adds items at the back end, dequeue removes from the front end, and peek checks the front item. Typical variants are circular queues, priority queues, and deques. For example, print jobs wait in a printer queue and breadth-first search uses a queue.",
+          "human_marks": 9.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q09_A03",
+          "student_label": "S163",
+          "category": "different_wording",
+          "equivalence_group": "Q09_EQ1",
+          "student_answer": "A queue organizes entries linearly so the earliest arrival exits first (First In, First Out). New items enter at the rear through enqueue and leave from the front through dequeue, with front lookup taking constant time. Important specialized types include circular, priority, and double-ended queues. Practical instances include printer job management, OS task scheduling, and BFS graph traversal.",
+          "human_marks": 9.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q09_A04",
+          "student_label": "S164",
+          "category": "different_wording",
+          "equivalence_group": "Q09_EQ1",
+          "student_answer": "Modeled like a waiting line, a queue processes elements in strict FIFO sequence: insertions occur at the back via enqueue and removals occur at the front via dequeue. Engineers also use circular queues, priority queues, and deques. Real-world examples are CPU task scheduling and managing print requests.",
+          "human_marks": 8.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q09_A05",
+          "student_label": "S165",
+          "category": "different_wording",
+          "equivalence_group": "Q09_EQ1",
+          "student_answer": "Operating on First In First Out semantics, a queue adds records to its rear end and removes them from its front end. Variations such as circular queue, deque, and priority queue extend basic behavior. Consider breadth-first traversal and printer queues as common applications.",
+          "human_marks": 8.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q09_A06",
+          "student_label": "S166",
+          "category": "partially_correct",
+          "equivalence_group": "",
+          "student_answer": "A queue is a linear FIFO data structure supporting enqueue at the rear and dequeue from the front in O(1) time. Common types include circular queue and priority queue.",
+          "human_marks": 6.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q09_A07",
+          "student_label": "S167",
+          "category": "partially_correct",
+          "equivalence_group": "",
+          "student_answer": "A queue follows First In First Out order with enqueue and dequeue operations. For example, printer job queues and CPU scheduling use queues.",
+          "human_marks": 6.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q09_A08",
+          "student_label": "S168",
+          "category": "partially_correct",
+          "equivalence_group": "",
+          "student_answer": "Queue uses FIFO order where items are inserted at the rear and removed from the front.",
+          "human_marks": 4.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q09_A09",
+          "student_label": "S169",
+          "category": "partially_correct",
+          "equivalence_group": "",
+          "student_answer": "A queue supports enqueue, dequeue, and has variants such as circular queue and deque.",
+          "human_marks": 5.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q09_A10",
+          "student_label": "S170",
+          "category": "incomplete",
+          "equivalence_group": "",
+          "student_answer": "A queue follows the FIFO principle.",
+          "human_marks": 2.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q09_A11",
+          "student_label": "S171",
+          "category": "incomplete",
+          "equivalence_group": "",
+          "student_answer": "Queue uses FIFO order with enqueue and dequeue operations.",
+          "human_marks": 3.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q09_A12",
+          "student_label": "S172",
+          "category": "incomplete",
+          "equivalence_group": "",
+          "student_answer": "It is like a waiting line in data structures.",
+          "human_marks": 2.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q09_A13",
+          "student_label": "S173",
+          "category": "keyword_only",
+          "equivalence_group": "",
+          "student_answer": "FIFO, enqueue, dequeue, circular queue, priority queue, deque",
+          "human_marks": 2.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q09_A14",
+          "student_label": "S174",
+          "category": "keyword_only",
+          "equivalence_group": "",
+          "student_answer": "queue, front, rear, printer, BFS",
+          "human_marks": 1.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q09_A15",
+          "student_label": "S175",
+          "category": "incorrect",
+          "equivalence_group": "",
+          "student_answer": "A queue is a motherboard cooling fan that regulates CPU voltage automatically.",
+          "human_marks": 0.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q09_A16",
+          "student_label": "S176",
+          "category": "incorrect",
+          "equivalence_group": "",
+          "student_answer": "A queue is a CSS layout property used solely to pick font colors in HTML tables.",
+          "human_marks": 0.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q09_A17",
+          "student_label": "S177",
+          "category": "contradictory",
+          "equivalence_group": "",
+          "student_answer": "A queue is a linear data structure that follows the LIFO principle where the newest element is removed first instead of FIFO.",
+          "human_marks": 1.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q09_A18",
+          "student_label": "S178",
+          "category": "contradictory",
+          "equivalence_group": "",
+          "student_answer": "A queue works in LIFO order and does not allow enqueue at the rear or dequeue from the front.",
+          "human_marks": 2.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q09_A19",
+          "student_label": "S179",
+          "category": "irrelevant",
+          "equivalence_group": "",
+          "student_answer": "Photosynthesis turns carbon dioxide and water into sugar using sunlight energy.",
+          "human_marks": 0.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q09_A20",
+          "student_label": "S180",
+          "category": "irrelevant",
+          "equivalence_group": "",
+          "student_answer": "The Renaissance began in Italy during the fourteenth century as a cultural movement.",
+          "human_marks": 0.0,
+          "label_source": "synthetic_rubric_reference"
+        }
+      ]
+    },
+    {
+      "id": "Q10",
+      "subject": "Security & Cryptography",
+      "split": "test",
+      "question": "Explain symmetric and asymmetric encryption with examples.",
+      "reference_answer": "Symmetric encryption uses a single shared secret key for both encryption and decryption, making it very fast for large volumes of data, though secure key distribution is a challenge. Asymmetric encryption uses a mathematically linked key pair\u2014a public key for encryption and a private key for decryption\u2014solving key exchange securely but running slower than symmetric encryption. For example, AES is a common symmetric algorithm, while RSA and ECC are widely used asymmetric algorithms.",
+      "max_marks": 10,
+      "rubric": {
+        "Definition": 2,
+        "Explanation": 3,
+        "Important concepts": 3,
+        "Example": 2
+      },
+      "keywords": [
+        "single key",
+        "shared secret",
+        "public key",
+        "private key",
+        "AES",
+        "RSA"
+      ],
+      "concepts": [
+        {
+          "name": "Symmetric encryption",
+          "description": "Uses one shared secret key for both encryption and decryption and is fast.",
+          "aliases": [
+            "single shared key",
+            "same key"
+          ]
+        },
+        {
+          "name": "Asymmetric encryption",
+          "description": "Uses a public key and private key pair for secure communication and key exchange.",
+          "aliases": [
+            "public key",
+            "private key",
+            "key pair"
+          ]
+        },
+        {
+          "name": "Speed and key distribution tradeoff",
+          "description": "Symmetric is faster with key distribution challenges; asymmetric solves key exchange but is slower.",
+          "aliases": [
+            "key exchange",
+            "key distribution",
+            "faster"
+          ]
+        },
+        {
+          "name": "Example",
+          "description": "Examples include AES/DES for symmetric and RSA/ECC for asymmetric encryption.",
+          "aliases": [
+            "AES",
+            "RSA",
+            "ECC",
+            "DES"
+          ]
+        }
+      ],
+      "answers": [
+        {
+          "id": "Q10_A01",
+          "student_label": "S181",
+          "category": "completely_correct",
+          "equivalence_group": "Q10_EQ1",
+          "student_answer": "Symmetric encryption uses a single shared secret key for both encryption and decryption; it is very fast for large data, but sharing the secret key securely is challenging. Asymmetric encryption uses a public key to encrypt and a matching private key to decrypt, which simplifies secure key exchange though it is slower. For example, AES is a widely used symmetric algorithm, while RSA and ECC are standard asymmetric algorithms.",
+          "human_marks": 9.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q10_A02",
+          "student_label": "S182",
+          "category": "completely_correct",
+          "equivalence_group": "Q10_EQ1",
+          "student_answer": "In symmetric encryption, sender and receiver share one secret key to lock and unlock messages quickly, creating a key distribution risk. Asymmetric encryption pairs a public key with a private key to solve key exchange safely at a slower speed. For example, AES handles bulk symmetric encryption and RSA secures asymmetric key exchange.",
+          "human_marks": 9.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q10_A03",
+          "student_label": "S183",
+          "category": "different_wording",
+          "equivalence_group": "Q10_EQ1",
+          "student_answer": "Single-key (symmetric) cryptography relies on the exact same secret key for scrambling and restoring data, yielding rapid performance but posing difficulties when safely sharing that secret. Public-key (asymmetric) cryptography assigns two linked keys\u2014a public key anyone may use to encrypt and a private key kept confidential to decrypt\u2014easing safe key sharing while executing more slowly. AES illustrates symmetric ciphers, and RSA or ECC illustrate asymmetric ones.",
+          "human_marks": 9.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q10_A04",
+          "student_label": "S184",
+          "category": "different_wording",
+          "equivalence_group": "Q10_EQ1",
+          "student_answer": "Symmetric ciphers encrypt and decrypt rapidly with one shared password or key, though securely delivering it to both parties is hard. Asymmetric ciphers avoid sharing a secret key by using a public/private pair where one encrypts and the other decrypts, albeit with heavier computation. Common standards include AES for symmetric and RSA for asymmetric encryption.",
+          "human_marks": 8.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q10_A05",
+          "student_label": "S185",
+          "category": "different_wording",
+          "equivalence_group": "Q10_EQ1",
+          "student_answer": "Using one identical key to encode and decode, symmetric methods excel at speed but struggle with safe distribution. By contrast, asymmetric schemes apply a public key alongside a secret private key, enabling safe key exchange at lower speed. Examples are AES and RSA.",
+          "human_marks": 8.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q10_A06",
+          "student_label": "S186",
+          "category": "partially_correct",
+          "equivalence_group": "",
+          "student_answer": "Symmetric encryption uses a single shared key for both encryption and decryption and is fast. Asymmetric encryption uses a public key and a private key pair and is slower.",
+          "human_marks": 6.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q10_A07",
+          "student_label": "S187",
+          "category": "partially_correct",
+          "equivalence_group": "",
+          "student_answer": "Symmetric encryption uses one key like AES, while asymmetric encryption uses public and private keys like RSA.",
+          "human_marks": 6.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q10_A08",
+          "student_label": "S188",
+          "category": "partially_correct",
+          "equivalence_group": "",
+          "student_answer": "Symmetric encryption is faster using the same key to encrypt and decrypt, though sharing the key securely is difficult.",
+          "human_marks": 4.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q10_A09",
+          "student_label": "S189",
+          "category": "partially_correct",
+          "equivalence_group": "",
+          "student_answer": "Asymmetric encryption uses a public key for encryption and a private key for decryption, solving key exchange.",
+          "human_marks": 5.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q10_A10",
+          "student_label": "S190",
+          "category": "incomplete",
+          "equivalence_group": "",
+          "student_answer": "Symmetric uses one key and asymmetric uses two keys.",
+          "human_marks": 2.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q10_A11",
+          "student_label": "S191",
+          "category": "incomplete",
+          "equivalence_group": "",
+          "student_answer": "Symmetric encryption uses a shared secret key like AES.",
+          "human_marks": 3.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q10_A12",
+          "student_label": "S192",
+          "category": "incomplete",
+          "equivalence_group": "",
+          "student_answer": "Encryption protects data from unauthorized reading.",
+          "human_marks": 2.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q10_A13",
+          "student_label": "S193",
+          "category": "keyword_only",
+          "equivalence_group": "",
+          "student_answer": "single key, shared secret, public key, private key, AES, RSA",
+          "human_marks": 2.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q10_A14",
+          "student_label": "S194",
+          "category": "keyword_only",
+          "equivalence_group": "",
+          "student_answer": "symmetric, asymmetric, encryption, decryption, ECC",
+          "human_marks": 1.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q10_A15",
+          "student_label": "S195",
+          "category": "incorrect",
+          "equivalence_group": "",
+          "student_answer": "Symmetric encryption is a video cable standard while asymmetric encryption stores image pixels.",
+          "human_marks": 0.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q10_A16",
+          "student_label": "S196",
+          "category": "incorrect",
+          "equivalence_group": "",
+          "student_answer": "AES and RSA are SQL database commands used to delete rows from tables.",
+          "human_marks": 0.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q10_A17",
+          "student_label": "S197",
+          "category": "contradictory",
+          "equivalence_group": "",
+          "student_answer": "Symmetric encryption uses a public and private key pair and is slower, while asymmetric encryption uses a single shared key for both encryption and decryption.",
+          "human_marks": 1.5,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q10_A18",
+          "student_label": "S198",
+          "category": "contradictory",
+          "equivalence_group": "",
+          "student_answer": "Asymmetric encryption does not use a public or private key pair and is faster than symmetric encryption.",
+          "human_marks": 2.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q10_A19",
+          "student_label": "S199",
+          "category": "irrelevant",
+          "equivalence_group": "",
+          "student_answer": "Photosynthesis converts sunlight into chemical energy inside plant chloroplasts.",
+          "human_marks": 0.0,
+          "label_source": "synthetic_rubric_reference"
+        },
+        {
+          "id": "Q10_A20",
+          "student_label": "S200",
+          "category": "irrelevant",
+          "equivalence_group": "",
+          "student_answer": "World War II ended in 1945 following major global conflicts across Europe and the Pacific.",
+          "human_marks": 0.0,
+          "label_source": "synthetic_rubric_reference"
+        }
+      ]
+    }
+  ]
+}

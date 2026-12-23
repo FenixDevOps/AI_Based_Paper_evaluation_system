@@ -107,3 +107,29 @@ class TestConceptEvaluation:
         result = evaluate_concepts("DBMS saves records on disk.", cdefs)
         assert result.total_unique_concepts == 1
         assert result.coverage > 0.0
+
+    def test_comparison_question_does_not_trigger_false_contradiction(self):
+        ref = (
+            "TCP is connection-oriented and slower due to overhead, while UDP is "
+            "connectionless and faster for real-time applications."
+        )
+        stu = (
+            "TCP is slower and connection-oriented with reliable delivery, whereas "
+            "UDP is faster and connectionless without guarantees."
+        )
+        is_contra, reason = detect_answer_contradiction(ref, stu)
+        assert is_contra is False, f"Unexpected contradiction: {reason}"
+
+    def test_exact_alias_preserved_without_synonym_collision(self):
+        concepts = [
+            {
+                "name": "Example",
+                "description": "Real-time applications such as VoIP or video streaming.",
+                "aliases": ["VoIP", "DNS"],
+            }
+        ]
+        result = evaluate_concepts(
+            "For real-time tasks, engineers prefer lightweight datagrams in VoIP calls over handshakes.",
+            concepts,
+        )
+        assert "Example" in result.covered_concepts or "Example" in result.partially_covered_concepts
