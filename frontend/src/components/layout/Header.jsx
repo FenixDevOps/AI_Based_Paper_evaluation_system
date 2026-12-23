@@ -7,6 +7,7 @@ export function Header({
   title,
   breadcrumbs = [],
   user,
+  apiConnected = null,
   notifications = [],
   onMarkAllRead,
   onOpenMobileMenu,
@@ -60,15 +61,29 @@ export function Header({
         </div>
       </div>
 
-      {/* Right: Demo indicator + notifications + user profile */}
+      {/* Right: API status indicator + notifications + user profile */}
       <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-        <span
-          className="hidden md:inline-flex items-center gap-1.5 rounded border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800"
-          title="Phase 4 runs on local demonstration data; backend API connection is planned for Phase 5."
-        >
-          <span className="h-1.5 w-1.5 rounded-full bg-status-warning" />
-          Demo Mode
-        </span>
+        {apiConnected !== null && (
+          <span
+            className={`hidden md:inline-flex items-center gap-1.5 rounded border px-2 py-0.5 text-[11px] font-medium ${
+              apiConnected
+                ? 'border-green-200 bg-green-50 text-green-800'
+                : 'border-red-200 bg-red-50 text-red-700'
+            }`}
+            title={
+              apiConnected
+                ? 'Connected to the FastAPI backend with real OCR and AI evaluation.'
+                : 'Unable to reach the FastAPI backend server.'
+            }
+          >
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${
+                apiConnected ? 'bg-status-success' : 'bg-status-error'
+              }`}
+            />
+            {apiConnected ? 'API Connected' : 'API Offline'}
+          </span>
+        )}
 
         {/* Notifications */}
         <div className="relative" ref={popRef}>

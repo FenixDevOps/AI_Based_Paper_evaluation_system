@@ -1,343 +1,547 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import {
-  INITIAL_EXAMINATIONS,
-  INITIAL_NOTIFICATIONS,
-  INITIAL_SUBMISSIONS,
-  INITIAL_USERS,
-} from '../data/mockData';
+  TOKEN_KEY,
+  apiClient,
+  extractApiError,
+  mapExam,
+  mapPendingSubmission,
+  mapQuestion,
+  mapResultToSubmission,
+  mapUser,
+} from '../services/api';
 import { sumQuestionMarks } from '../utils/formatters';
 
-const STORAGE_KEYS = {
-  user: 'gradelens_user',
-  users: 'gradelens_users',
-  exams: 'gradelens_exams',
-  submissions: 'gradelens_submissions',
-  notifications: 'gradelens_notifications',
-};
+const USER_KEY = 'gradelens_user';
 
-function readStorage(key, fallback) {
-  try {
-    const raw = localStorage.getItem(key);
-    return raw ? JSON.parse(raw) : fallback;
-  } catch {
-    return fallback;
-  }
-}
+const EMPTY_ANALYTICS = {
+  total_results: 0,
+  marks_distribution: [
+    { range: '0–20%', count: 0 },
+    { range: '21–40%', count: 0 },
+    { range: '41–60%', count: 0 },
+    { range: '61–80%', count: 0 },
+    { range: '81–100%', count: 0 },
+  ],
+  subject_performance: [],
+  exam_comparison: [],
+  student_performance: [],
+};
 
 const AppContext = createContext(null);
 
 export function AppProvider({ children }) {
-  const [user, setUser] = useState(() => readStorage(STORAGE_KEYS.user, null));
-  const [users, setUsers] = useState(() => readStorage(STORAGE_KEYS.users, INITIAL_USERS));
-  const [examinations, setExaminations] = useState(() =>
-    readStorage(STORAGE_KEYS.exams, INITIAL_EXAMINATIONS)
-  );
-  const [submissions, setSubmissions] = useState(() =>
-    readStorage(STORAGE_KEYS.submissions, INITIAL_SUBMISSIONS)
-  );
-  const [notifications, setNotifications] = useState(() =>
-    readStorage(STORAGE_KEYS.notifications, INITIAL_NOTIFICATIONS)
-  );
-  const [toasts, setToasts] = useState([]);
-
-  useEffect(() => {
-    if (user) {
-      localStorage.setItem(STORAGE_KEYS.user, JSON.stringify(user));
-    } else {
-      localStorage.removeItem(STORAGE_KEYS.user);
+  const [user, setUser] = useState(() => {
+    try {
+      const token = localStorage.getItem(TOKEN_KEY);
+      const raw = localStorage.getItem(USER_KEY);
+      return token && raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
     }
-  }, [user]);
-
-  useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.users, JSON.stringify(users));
-  }, [users]);
-
-  useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.exams, JSON.stringify(examinations));
-  }, [examinations]);
-
-  useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.submissions, JSON.stringify(submissions));
-  }, [submissions]);
-
-  useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.notifications, JSON.stringify(notifications));
-  }, [notifications]);
+  });
+  const [authLoading, setAuthLoading] = useState(() => Boolean(localStorage.getItem(TOKEN_KEY)));
+  const [dataLoading, setDataLoading] = useState(false);
+  const [apiConnected, setApiConnected] = useState(null);
+  const [examinations, setExaminations] = useState([]);
+  const [submissions, setSubmissions] = useState([]);
+  const [analytics, setAnalytics] = useState(EMPTY_ANALYTICS);
+  const [notifications, setNotifications] = useState([]);
+  const [toasts, setToasts] = useState([]);
 
   const addToast = useCallback((message, type = 'success') => {
     const id = `t-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
     setToasts((prev) => [...prev, { id, message, type }]);
     window.setTimeout(() => {
       setToasts((prev) => prev.filter((item) => item.id !== id));
-    }, 3400);
+    }, 3800);
   }, []);
 
   const dismissToast = useCallback((id) => {
     setToasts((prev) => prev.filter((item) => item.id !== id));
   }, []);
 
-  // ---------- Authentication (Frontend Demo Only) ----------
-  const login = useCallback(
-    ({ email, password, role }) => {
-      const normalized = email.trim().toLowerCase();
-      const matched = users.find((u) => u.email.toLowerCase() === normalized);
-      if (matched) {
-        if (matched.password !== password) {
-          return { ok: false, error: 'Incorrect password. Demo accounts use Password@123.' };
-        }
-        const activeUser = role && matched.role !== role ? { ...matched, role } : matched;
-        setUser(activeUser);
-        addToast(`Welcome back, ${activeUser.name}`);
-        return { ok: true, user: activeUser };
+  const pushNotification = useCallback((role, title, message) => {
+    setNotifications((prev) => [
+      {
+        id: `N-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+        role,
+        title,
+        message,
+        time: 'Just now',
+        read: false,
+      },
+      ...prev.slice(0, 19),
+    ]);
+  }, []);
+
+  const refreshData = useCallback(async (activeUser) => {
+    const current = activeUser || user;
+    if (!current) {
+      setExaminations([]);
+      setSubmissions([]);
+      setAnalytics(EMPTY_ANALYTICS);
+      return;
+    }
+    setDataLoading(true);
+    try {
+      const requests = [
+        apiClient.get('/exams', { params: { limit: 200 } }),
+        apiClient.get('/submissions'),
+        apiClient.get('/results'),
+      ];
+      if (current.role === 'teacher') {
+        requests.push(apiClient.get('/analytics/summary'));
+      }
+      const responses = await Promise.all(requests);
+      const examItems = responses[0].data?.items || [];
+      const subItems = responses[1].data || [];
+      const resultItems = responses[2].data || [];
+
+      setExaminations(examItems.map(mapExam));
+
+      const resultBySubmissionId = new Map();
+      const mappedResults = resultItems.map((r) => {
+        const mapped = mapResultToSubmission(r);
+        resultBySubmissionId.set(r.submission_id, mapped);
+        return mapped;
+      });
+
+      const pendingMapped = subItems
+        .filter((s) => !resultBySubmissionId.has(s.id))
+        .map(mapPendingSubmission);
+
+      setSubmissions([...mappedResults, ...pendingMapped].sort((a, b) => Number(b.id) - Number(a.id)));
+
+      if (current.role === 'teacher' && responses[3]?.data) {
+        setAnalytics(responses[3].data);
+      } else {
+        setAnalytics(EMPTY_ANALYTICS);
+      }
+      setApiConnected(true);
+    } catch (error) {
+      if (error?.response?.status === 401) {
+        setUser(null);
+      } else {
+        setApiConnected(false);
+        addToast(extractApiError(error, 'Failed to load workspace data.'), 'error');
+      }
+    } finally {
+      setDataLoading(false);
+    }
+  }, [user, addToast]);
+
+  // Initial health check + session restore from JWT token
+  useEffect(() => {
+    let cancelled = false;
+    async function bootstrap() {
+      try {
+        await apiClient.get('/health');
+        if (!cancelled) setApiConnected(true);
+      } catch {
+        if (!cancelled) setApiConnected(false);
       }
 
-      // Allow flexible demo login if user types any valid email/password
-      if (password.length < 6) {
-        return { ok: false, error: 'Invalid credentials. Check email and password.' };
+      const token = localStorage.getItem(TOKEN_KEY);
+      if (!token) {
+        if (!cancelled) setAuthLoading(false);
+        return;
       }
-      const demoUser = {
-        id: `DEMO-${Date.now().toString().slice(-4)}`,
-        name: normalized.split('@')[0].replace(/[._]/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
-        email: normalized,
-        role: role || 'teacher',
-        institution: 'Demo Institution',
-        ...(role === 'student' ? { rollNumber: 'DEMO-01' } : { employeeId: 'FAC-DEMO' }),
-      };
-      setUser(demoUser);
-      addToast(`Signed in to Demo Mode as ${demoUser.role}`);
-      return { ok: true, user: demoUser };
+
+      try {
+        const { data } = await apiClient.get('/me');
+        if (cancelled) return;
+        const mapped = mapUser(data);
+        setUser(mapped);
+        localStorage.setItem(USER_KEY, JSON.stringify(mapped));
+        await refreshData(mapped);
+      } catch {
+        if (!cancelled) {
+          localStorage.removeItem(TOKEN_KEY);
+          localStorage.removeItem(USER_KEY);
+          setUser(null);
+        }
+      } finally {
+        if (!cancelled) setAuthLoading(false);
+      }
+    }
+    bootstrap();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // ---------- Authentication ----------
+  const login = useCallback(
+    async ({ email, password }) => {
+      try {
+        const { data } = await apiClient.post('/login', {
+          email: email.trim().toLowerCase(),
+          password,
+        });
+        const mapped = mapUser(data.user);
+        localStorage.setItem(TOKEN_KEY, data.access_token);
+        localStorage.setItem(USER_KEY, JSON.stringify(mapped));
+        setUser(mapped);
+        setApiConnected(true);
+        await refreshData(mapped);
+        addToast(`Welcome back, ${mapped.name}`);
+        return { ok: true, user: mapped };
+      } catch (error) {
+        return { ok: false, error: extractApiError(error, 'Invalid email or password.') };
+      }
     },
-    [users, addToast]
+    [addToast, refreshData]
   );
 
   const register = useCallback(
-    ({ name, email, password, role, institution }) => {
-      const normalized = email.trim().toLowerCase();
-      if (users.some((u) => u.email.toLowerCase() === normalized)) {
-        return { ok: false, error: 'An account with this email already exists.' };
+    async ({ name, email, password, role, institution }) => {
+      try {
+        const { data } = await apiClient.post('/register', {
+          full_name: name.trim(),
+          email: email.trim().toLowerCase(),
+          password,
+          role,
+          institution: institution.trim(),
+        });
+        const mapped = mapUser(data.user);
+        localStorage.setItem(TOKEN_KEY, data.access_token);
+        localStorage.setItem(USER_KEY, JSON.stringify(mapped));
+        setUser(mapped);
+        setApiConnected(true);
+        await refreshData(mapped);
+        addToast('Account created and signed in.');
+        return { ok: true, user: mapped };
+      } catch (error) {
+        return { ok: false, error: extractApiError(error, 'Registration failed.') };
       }
-      const newUser = {
-        id: `${role === 'teacher' ? 'T' : 'S'}-${Date.now().toString().slice(-4)}`,
-        name: name.trim(),
-        email: normalized,
-        password,
-        role,
-        institution: institution.trim(),
-        ...(role === 'student'
-          ? { rollNumber: `23CS${Math.floor(100 + Math.random() * 900)}` }
-          : { employeeId: `FAC-${Math.floor(100 + Math.random() * 900)}` }),
-      };
-      setUsers((prev) => [...prev, newUser]);
-      setUser(newUser);
-      addToast('Account created locally (Demo Mode).');
-      return { ok: true, user: newUser };
     },
-    [users, addToast]
+    [addToast, refreshData]
   );
 
   const logout = useCallback(() => {
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(USER_KEY);
     setUser(null);
+    setExaminations([]);
+    setSubmissions([]);
+    setAnalytics(EMPTY_ANALYTICS);
     addToast('You have been signed out.', 'info');
   }, [addToast]);
 
   const updateProfile = useCallback(
-    (updates) => {
-      setUser((prev) => {
-        if (!prev) return prev;
-        const merged = { ...prev, ...updates };
-        setUsers((list) => list.map((u) => (u.id === prev.id ? { ...u, ...updates } : u)));
-        return merged;
-      });
-      addToast('Profile changes saved.');
+    async (updates) => {
+      try {
+        const { data } = await apiClient.put('/profile', {
+          full_name: updates.name,
+          email: updates.email,
+          institution: updates.institution,
+        });
+        const mapped = mapUser(data);
+        setUser(mapped);
+        localStorage.setItem(USER_KEY, JSON.stringify(mapped));
+        addToast('Profile changes saved.');
+        return { ok: true, user: mapped };
+      } catch (error) {
+        const msg = extractApiError(error, 'Failed to update profile.');
+        addToast(msg, 'error');
+        return { ok: false, error: msg };
+      }
     },
     [addToast]
   );
 
   // ---------- Examinations CRUD ----------
   const createExamination = useCallback(
-    (examData) => {
-      const newExam = {
-        id: `EX-${Date.now().toString().slice(-4)}`,
-        code: examData.code.trim().toUpperCase(),
-        title: examData.title.trim(),
-        subject: examData.subject.trim(),
-        semester: examData.semester.trim() || 'Semester V',
-        examDate: examData.examDate,
-        dueDate: examData.dueDate || examData.examDate,
-        durationMinutes: Number(examData.durationMinutes) || 60,
-        status: examData.status || 'upcoming',
-        enrolledStudents: Number(examData.enrolledStudents) || 40,
-        description: examData.description.trim(),
-        questions: [],
-      };
-      setExaminations((prev) => [newExam, ...prev]);
-      addToast(`Examination "${newExam.title}" created.`);
-      return newExam;
+    async (examData) => {
+      try {
+        const { data } = await apiClient.post('/exams', {
+          code: examData.code.trim().toUpperCase(),
+          title: examData.title.trim(),
+          subject: examData.subject.trim(),
+          semester: examData.semester.trim() || 'Semester V',
+          description: examData.description.trim(),
+          exam_date: examData.examDate,
+          due_date: examData.dueDate || examData.examDate,
+          duration_minutes: Number(examData.durationMinutes) || 60,
+          enrolled_students: Number(examData.enrolledStudents) || 0,
+          status: examData.status || 'upcoming',
+        });
+        const mapped = mapExam(data);
+        setExaminations((prev) => [mapped, ...prev]);
+        addToast(`Examination "${mapped.title}" created.`);
+        return { ok: true, exam: mapped };
+      } catch (error) {
+        const msg = extractApiError(error, 'Failed to create examination.');
+        addToast(msg, 'error');
+        return { ok: false, error: msg };
+      }
     },
     [addToast]
   );
 
   const updateExamination = useCallback(
-    (examId, updates) => {
-      setExaminations((prev) =>
-        prev.map((exam) => (exam.id === examId ? { ...exam, ...updates } : exam))
-      );
-      addToast('Examination updated.');
+    async (examId, updates) => {
+      try {
+        const { data } = await apiClient.put(`/exams/${examId}`, {
+          code: updates.code?.trim().toUpperCase(),
+          title: updates.title?.trim(),
+          subject: updates.subject?.trim(),
+          semester: updates.semester?.trim(),
+          description: updates.description?.trim(),
+          exam_date: updates.examDate,
+          due_date: updates.dueDate || updates.examDate,
+          duration_minutes: Number(updates.durationMinutes) || 60,
+          enrolled_students: Number(updates.enrolledStudents) || 0,
+          status: updates.status,
+        });
+        const mapped = mapExam(data);
+        setExaminations((prev) => prev.map((e) => (String(e.id) === String(examId) ? mapped : e)));
+        addToast('Examination updated.');
+        return { ok: true, exam: mapped };
+      } catch (error) {
+        const msg = extractApiError(error, 'Failed to update examination.');
+        addToast(msg, 'error');
+        return { ok: false, error: msg };
+      }
+    },
+    [addToast]
+  );
+
+  const deleteExamination = useCallback(
+    async (examId) => {
+      try {
+        await apiClient.delete(`/exams/${examId}`);
+        setExaminations((prev) => prev.filter((e) => String(e.id) !== String(examId)));
+        addToast('Examination deleted.', 'info');
+        return { ok: true };
+      } catch (error) {
+        const msg = extractApiError(error, 'Failed to delete examination.');
+        addToast(msg, 'error');
+        return { ok: false, error: msg };
+      }
     },
     [addToast]
   );
 
   // ---------- Question Management ----------
   const addQuestion = useCallback(
-    (examId, questionData) => {
-      const newQ = {
-        id: `Q-${Date.now().toString().slice(-5)}`,
-        number: questionData.number.trim(),
-        text: questionData.text.trim(),
-        maxMarks: Number(questionData.maxMarks),
-        referenceAnswer: questionData.referenceAnswer.trim(),
-        rubric: questionData.rubric || [],
-        keywords: questionData.keywords || [],
-      };
-      setExaminations((prev) =>
-        prev.map((exam) =>
-          exam.id === examId ? { ...exam, questions: [...exam.questions, newQ] } : exam
-        )
-      );
-      addToast(`Question ${newQ.number} added.`);
-      return newQ;
+    async (examId, questionData) => {
+      try {
+        const rubricObj = {};
+        (questionData.rubric || []).forEach((r) => {
+          rubricObj[r.criterion.trim()] = Number(r.maxMarks);
+        });
+        const { data } = await apiClient.post('/questions', {
+          exam_id: Number(examId),
+          question_number: questionData.number.trim(),
+          description: questionData.text.trim(),
+          max_marks: Number(questionData.maxMarks),
+          reference_answer: questionData.referenceAnswer.trim(),
+          evaluation_rubric: rubricObj,
+          keywords: questionData.keywords || [],
+          concepts: questionData.concepts || [],
+        });
+        const newQ = mapQuestion(data);
+        setExaminations((prev) =>
+          prev.map((exam) =>
+            String(exam.id) === String(examId)
+              ? { ...exam, questions: [...exam.questions, newQ] }
+              : exam
+          )
+        );
+        addToast(`Question ${newQ.number} added.`);
+        return { ok: true, question: newQ };
+      } catch (error) {
+        const msg = extractApiError(error, 'Failed to add question.');
+        addToast(msg, 'error');
+        return { ok: false, error: msg };
+      }
     },
     [addToast]
   );
 
   const updateQuestion = useCallback(
-    (examId, questionId, updates) => {
-      setExaminations((prev) =>
-        prev.map((exam) => {
-          if (exam.id !== examId) return exam;
-          return {
-            ...exam,
-            questions: exam.questions.map((q) =>
-              q.id === questionId ? { ...q, ...updates, maxMarks: Number(updates.maxMarks ?? q.maxMarks) } : q
-            ),
-          };
-        })
-      );
-      addToast('Question updated.');
+    async (examId, questionId, updates) => {
+      try {
+        const rubricObj = {};
+        (updates.rubric || []).forEach((r) => {
+          rubricObj[r.criterion.trim()] = Number(r.maxMarks);
+        });
+        const { data } = await apiClient.put(`/questions/${questionId}`, {
+          question_number: updates.number?.trim(),
+          description: updates.text?.trim(),
+          max_marks: Number(updates.maxMarks),
+          reference_answer: updates.referenceAnswer?.trim(),
+          evaluation_rubric: rubricObj,
+          keywords: updates.keywords || [],
+          concepts: updates.concepts || [],
+        });
+        const mapped = mapQuestion(data);
+        setExaminations((prev) =>
+          prev.map((exam) =>
+            String(exam.id) === String(examId)
+              ? {
+                  ...exam,
+                  questions: exam.questions.map((q) =>
+                    String(q.id) === String(questionId) ? mapped : q
+                  ),
+                }
+              : exam
+          )
+        );
+        addToast('Question updated.');
+        return { ok: true, question: mapped };
+      } catch (error) {
+        const msg = extractApiError(error, 'Failed to update question.');
+        addToast(msg, 'error');
+        return { ok: false, error: msg };
+      }
     },
     [addToast]
   );
 
   const deleteQuestion = useCallback(
-    (examId, questionId) => {
-      setExaminations((prev) =>
-        prev.map((exam) =>
-          exam.id === examId
-            ? { ...exam, questions: exam.questions.filter((q) => q.id !== questionId) }
-            : exam
-        )
-      );
-      addToast('Question deleted.', 'info');
+    async (examId, questionId) => {
+      try {
+        await apiClient.delete(`/questions/${questionId}`);
+        setExaminations((prev) =>
+          prev.map((exam) =>
+            String(exam.id) === String(examId)
+              ? {
+                  ...exam,
+                  questions: exam.questions.filter((q) => String(q.id) !== String(questionId)),
+                }
+              : exam
+          )
+        );
+        addToast('Question deleted.', 'info');
+        return { ok: true };
+      } catch (error) {
+        const msg = extractApiError(error, 'Failed to delete question.');
+        addToast(msg, 'error');
+        return { ok: false, error: msg };
+      }
     },
     [addToast]
   );
 
-  // ---------- Answer Sheet Upload (Demo Only — No Live OCR Call) ----------
+  // ---------- Answer Sheet Upload (Real Backend Multipart Upload) ----------
   const submitAnswerSheet = useCallback(
-    ({ examId, fileName, fileSize }) => {
-      const exam = examinations.find((e) => e.id === examId);
-      if (!exam || !user) return null;
-      const newSub = {
-        id: `SUB-${Date.now().toString().slice(-4)}`,
-        examId: exam.id,
-        examTitle: exam.title,
-        subject: exam.subject,
-        studentId: user.id,
-        studentName: user.name,
-        rollNumber: user.rollNumber || 'DEMO-01',
-        submittedAt: new Date().toISOString().slice(0, 10),
-        fileName,
-        fileSize,
-        status: 'pending',
-        isDemoData: true,
-        teacherApproved: false,
-        ocrConfidence: null,
-        overallConfidence: null,
-        requiresManualReview: false,
-        teacherComment: '',
-        evaluations: exam.questions.map((q) => ({
-          questionId: q.id,
-          questionNumber: q.number,
-          questionText: q.text,
-          referenceAnswer: q.referenceAnswer,
-          studentAnswer:
-            'Demo placeholder: OCR extraction and AI evaluation are not connected to a live backend in Phase 4.',
-          maxMarks: q.maxMarks,
-          awardedMarks: 0,
-          aiSuggestedMarks: null,
-          semanticSimilarity: null,
-          keywordCoverage: null,
-          conceptCoverage: null,
-          matchedKeywords: [],
-          missingKeywords: q.keywords || [],
-          feedback: ['Pending backend OCR extraction and AI evaluation (Phase 5 integration).'],
-          teacherNote: '',
-        })),
-      };
-      setSubmissions((prev) => [newSub, ...prev]);
-      setNotifications((prev) => [
-        {
-          id: `N-${Date.now()}`,
-          role: 'teacher',
-          title: 'New answer sheet submitted',
-          message: `${user.name} uploaded ${fileName} for ${exam.title}.`,
-          time: 'Just now',
-          read: false,
-        },
-        ...prev,
-      ]);
-      addToast('Answer sheet submitted (Demo Mode — awaiting backend evaluation).');
-      return newSub;
-    },
-    [examinations, user, addToast]
-  );
-
-  // ---------- Teacher Evaluation Actions ----------
-  const updateSubmissionEvaluation = useCallback(
-    (submissionId, updater) => {
-      setSubmissions((prev) =>
-        prev.map((sub) => (sub.id === submissionId ? updater(sub) : sub))
-      );
-    },
-    []
-  );
-
-  const saveEvaluationReview = useCallback(
-    (submissionId, { evaluations, teacherComment, status, teacherApproved, requiresManualReview }) => {
-      updateSubmissionEvaluation(submissionId, (sub) => ({
-        ...sub,
-        evaluations,
-        teacherComment,
-        status,
-        teacherApproved,
-        requiresManualReview,
-      }));
-      if (status === 'evaluated' && teacherApproved) {
-        addToast('Marks approved and saved.');
-      } else if (status === 'needs_review') {
-        addToast('Flagged for manual review.', 'warning');
-      } else {
-        addToast('Evaluation draft saved.');
+    async ({ examId, file, onProgress }) => {
+      const formData = new FormData();
+      formData.append('exam_id', String(examId));
+      formData.append('file', file);
+      try {
+        const { data } = await apiClient.post('/upload', formData, {
+          headers: { 'Content-Type': 'multipart/form-data' },
+          onUploadProgress: (evt) => {
+            if (evt.total && onProgress) {
+              onProgress(Math.round((evt.loaded / evt.total) * 100));
+            }
+          },
+        });
+        const mapped = mapPendingSubmission(data);
+        setSubmissions((prev) => [mapped, ...prev.filter((s) => s.id !== mapped.id)]);
+        pushNotification(
+          'teacher',
+          'New answer sheet submitted',
+          `${mapped.studentName} uploaded ${mapped.fileName} for ${mapped.examTitle}.`
+        );
+        addToast('Answer sheet uploaded successfully.');
+        return { ok: true, submission: mapped };
+      } catch (error) {
+        const msg = extractApiError(error, 'Upload failed.');
+        addToast(msg, 'error');
+        return { ok: false, error: msg };
       }
     },
-    [updateSubmissionEvaluation, addToast]
+    [addToast, pushNotification]
+  );
+
+  // ---------- Run Real Phase 3 OCR + Phase 1 AI Evaluation ----------
+  const runEvaluation = useCallback(
+    async (submissionId, { forceOcr = false } = {}) => {
+      try {
+        const { data } = await apiClient.post('/evaluate', {
+          submission_id: Number(submissionId),
+          force_ocr: forceOcr,
+        });
+        const mapped = mapResultToSubmission(data);
+        setSubmissions((prev) => [mapped, ...prev.filter((s) => s.id !== mapped.id)]);
+        if (user?.role === 'teacher') {
+          try {
+            const analyticsResp = await apiClient.get('/analytics/summary');
+            setAnalytics(analyticsResp.data);
+          } catch {
+            // non-blocking
+          }
+        }
+        addToast('OCR extraction and AI evaluation completed.');
+        return { ok: true, submission: mapped };
+      } catch (error) {
+        const msg = extractApiError(error, 'Evaluation failed.');
+        addToast(msg, 'error');
+        return { ok: false, error: msg };
+      }
+    },
+    [addToast, user?.role]
+  );
+
+  // ---------- Teacher Evaluation Review & Approval ----------
+  const saveEvaluationReview = useCallback(
+    async (submissionId, { evaluations, teacherComment, status, teacherApproved }) => {
+      const target = submissions.find((s) => String(s.id) === String(submissionId));
+      if (!target || !target.resultId) {
+        addToast('Run OCR & AI evaluation before approving marks.', 'warning');
+        return { ok: false, error: 'Submission has not been evaluated yet.' };
+      }
+      const approvalStatus = teacherApproved
+        ? 'approved'
+        : status === 'needs_review'
+        ? 'manual_review_required'
+        : 'pending';
+
+      try {
+        const { data } = await apiClient.put(`/results/${target.resultId}`, {
+          question_marks: evaluations.map((e) => ({
+            question_id: Number(e.questionId),
+            awarded_marks: Number(e.awardedMarks),
+            teacher_note: e.teacherNote || '',
+          })),
+          teacher_comment: teacherComment || '',
+          approval_status: approvalStatus,
+        });
+        const mapped = mapResultToSubmission(data);
+        setSubmissions((prev) => prev.map((s) => (s.id === mapped.id ? mapped : s)));
+        if (user?.role === 'teacher') {
+          try {
+            const analyticsResp = await apiClient.get('/analytics/summary');
+            setAnalytics(analyticsResp.data);
+          } catch {
+            // non-blocking
+          }
+        }
+        if (approvalStatus === 'approved') {
+          addToast('Marks approved and saved.');
+        } else if (approvalStatus === 'manual_review_required') {
+          addToast('Flagged for manual review.', 'warning');
+        } else {
+          addToast('Evaluation changes saved.');
+        }
+        return { ok: true, submission: mapped };
+      } catch (error) {
+        const msg = extractApiError(error, 'Failed to save review.');
+        addToast(msg, 'error');
+        return { ok: false, error: msg };
+      }
+    },
+    [submissions, addToast, user?.role]
   );
 
   // ---------- Notifications ----------
   const markAllNotificationsRead = useCallback((role) => {
-    setNotifications((prev) =>
-      prev.map((n) => (n.role === role ? { ...n, read: true } : n))
-    );
+    setNotifications((prev) => prev.map((n) => (n.role === role ? { ...n, read: true } : n)));
   }, []);
 
   const examTotalsMap = useMemo(() => {
@@ -351,21 +555,28 @@ export function AppProvider({ children }) {
   const value = useMemo(
     () => ({
       user,
+      authLoading,
+      dataLoading,
+      apiConnected,
       examinations,
       submissions,
+      analytics,
       notifications,
       toasts,
       examTotalsMap,
+      refreshData,
       login,
       register,
       logout,
       updateProfile,
       createExamination,
       updateExamination,
+      deleteExamination,
       addQuestion,
       updateQuestion,
       deleteQuestion,
       submitAnswerSheet,
+      runEvaluation,
       saveEvaluationReview,
       markAllNotificationsRead,
       addToast,
@@ -373,21 +584,28 @@ export function AppProvider({ children }) {
     }),
     [
       user,
+      authLoading,
+      dataLoading,
+      apiConnected,
       examinations,
       submissions,
+      analytics,
       notifications,
       toasts,
       examTotalsMap,
+      refreshData,
       login,
       register,
       logout,
       updateProfile,
       createExamination,
       updateExamination,
+      deleteExamination,
       addQuestion,
       updateQuestion,
       deleteQuestion,
       submitAnswerSheet,
+      runEvaluation,
       saveEvaluationReview,
       markAllNotificationsRead,
       addToast,

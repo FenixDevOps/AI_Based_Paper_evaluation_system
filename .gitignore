@@ -22,6 +22,14 @@ htmlcov/
 models/*
 !models/.gitkeep
 
+# Backend runtime artifacts & secrets
+backend/.env
+backend/*.db
+backend/*.db-journal
+backend/uploads/*
+!backend/uploads/.gitkeep
+frontend/.env
+
 # Evaluation & OCR run outputs (keep directories)
 results/*.json
 results/*.csv

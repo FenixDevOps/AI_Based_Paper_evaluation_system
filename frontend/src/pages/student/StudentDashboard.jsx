@@ -33,11 +33,10 @@ import {
 export function StudentDashboard() {
   const { user, examinations, submissions, examTotalsMap } = useApp();
 
-  // Match student's own submissions (or fallback to Aarav's demo history for newly registered demos)
-  const studentSubs = submissions.filter((s) => s.studentId === user?.id);
+  const studentSubs = submissions.filter((s) => String(s.studentId) === String(user?.id));
   const mySubmissions = studentSubs;
 
-  const submittedExamIds = new Set(mySubmissions.map((s) => s.examId));
+  const submittedExamIds = new Set(mySubmissions.map((s) => String(s.examId)));
   const availableExams = examinations.filter((e) => e.status === 'active');
   const upcomingExams = examinations.filter((e) => e.status === 'upcoming');
   const pendingSubs = mySubmissions.filter(
@@ -105,7 +104,7 @@ export function StudentDashboard() {
                 </p>
               ) : (
                 availableExams.map((exam) => {
-                  const hasSubmitted = submittedExamIds.has(exam.id);
+                  const hasSubmitted = submittedExamIds.has(String(exam.id));
                   return (
                     <div key={exam.id} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
                       <div className="min-w-0">

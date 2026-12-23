@@ -1,0 +1,18 @@
+# Backend API Dependencies (Phase 5)
+fastapi>=0.115.0
+uvicorn>=0.30.0
+sqlalchemy>=2.0.25
+pydantic>=2.7.0
+pydantic-settings>=2.2.0
+PyJWT>=2.8.0
+bcrypt>=4.0.1
+python-multipart>=0.0.9
+python-dotenv>=1.0.0
+httpx>=0.27.0
+pytest>=8.0.0
+
+# Optional PostgreSQL driver for cloud deployment
+# psycopg2-binary>=2.9.9
+
+# Note: Reuses root project dependencies for Phase 1 AI Engine & Phase 3 OCR:
+# pip install -r ../requirements.txt

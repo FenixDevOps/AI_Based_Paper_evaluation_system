@@ -43,7 +43,8 @@ export function QuestionManagementPage() {
   const [errors, setErrors] = useState({});
   const [deleteTarget, setDeleteTarget] = useState(null);
 
-  const selectedExam = examinations.find((e) => e.id === selectedExamId) || examinations[0];
+  const selectedExam =
+    examinations.find((e) => String(e.id) === String(selectedExamId)) || examinations[0];
   const totalExamMarks = selectedExam ? sumQuestionMarks(selectedExam.questions) : 0;
 
   const openAdd = () => {
@@ -95,7 +96,7 @@ export function QuestionManagementPage() {
   const rubricSum = form.rubric.reduce((acc, r) => acc + (Number(r.maxMarks) || 0), 0);
   const rubricMismatch = Math.abs(rubricSum - Number(form.maxMarks || 0)) > 0.01;
 
-  const handleSave = (e) => {
+  const handleSave = async (e) => {
     e.preventDefault();
     const next = {};
     if (!form.number.trim()) next.number = 'Question number is required.';
@@ -125,12 +126,12 @@ export function QuestionManagementPage() {
       })),
     };
 
-    if (editingQ) {
-      updateQuestion(selectedExam.id, editingQ.id, payload);
-    } else {
-      addQuestion(selectedExam.id, payload);
+    const result = editingQ
+      ? await updateQuestion(selectedExam.id, editingQ.id, payload)
+      : await addQuestion(selectedExam.id, payload);
+    if (result?.ok) {
+      setModalOpen(false);
     }
-    setModalOpen(false);
   };
 
   return (
@@ -415,7 +416,12 @@ export function QuestionManagementPage() {
       <ConfirmDialog
         isOpen={Boolean(deleteTarget)}
         onClose={() => setDeleteTarget(null)}
-        onConfirm={() => selectedExam && deleteTarget && deleteQuestion(selectedExam.id, deleteTarget.id)}
+        onConfirm={async () => {
+          if (selectedExam && deleteTarget) {
+            await deleteQuestion(selectedExam.id, deleteTarget.id);
+          }
+          setDeleteTarget(null);
+        }}
         title="Delete Question"
         message={`Are you sure you want to delete ${deleteTarget?.number} ("${deleteTarget?.text?.slice(0, 60)}...")? Total examination marks will recalculate automatically.`}
         confirmLabel="Delete Question"

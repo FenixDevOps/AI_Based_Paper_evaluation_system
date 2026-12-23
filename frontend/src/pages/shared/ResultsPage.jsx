@@ -26,7 +26,7 @@ export function ResultsPage() {
   const rows = useMemo(() => {
     const base = isTeacher
       ? submissions
-      : submissions.filter((s) => s.studentId === user?.id);
+      : submissions.filter((s) => String(s.studentId) === String(user?.id));
     return base.map((sub) => {
       const obtained = sumAwardedMarks(sub.evaluations);
       const total = sumQuestionMarks(sub.evaluations);
@@ -43,8 +43,8 @@ export function ResultsPage() {
 
   const downloadSingleResult = (row) => {
     const lines = [
-      'GRADELENS — ANSWER SHEET EVALUATION RESULT (DEMO)',
-      '=================================================',
+      'GRADELENS — ANSWER SHEET EVALUATION RESULT',
+      '==========================================',
       `Student        : ${row.studentName} (${row.rollNumber})`,
       `Examination    : ${row.examTitle}`,
       `Subject        : ${row.subject}`,
@@ -63,7 +63,7 @@ export function ResultsPage() {
       '',
       `Instructor Comment: ${row.teacherComment || '—'}`,
       '',
-      'Note: Generated from Phase 4 frontend demonstration data.',
+      'Note: Generated from GradeLens backend evaluation records.',
     ];
     downloadTextFile(`${row.rollNumber}_${row.subject.replace(/\s+/g, '_')}_result.txt`, lines.join('\n'));
     addToast(`Downloaded result sheet for ${row.studentName}.`);
@@ -195,7 +195,7 @@ export function ResultsPage() {
         isOpen={Boolean(selected)}
         onClose={() => setSelected(null)}
         title={selected ? `${selected.examTitle}` : 'Result Breakdown'}
-        subtitle={selected ? `${selected.studentName} (${selected.rollNumber}) · Demo Data` : ''}
+        subtitle={selected ? `${selected.studentName} (${selected.rollNumber})` : ''}
         size="md"
         footer={
           <>

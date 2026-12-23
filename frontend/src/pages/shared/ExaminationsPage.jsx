@@ -82,7 +82,7 @@ export function ExaminationsPage() {
     setModalOpen(true);
   };
 
-  const handleSave = (e) => {
+  const handleSave = async (e) => {
     e.preventDefault();
     const next = {};
     if (!form.code.trim()) next.code = 'Course code is required.';
@@ -93,12 +93,12 @@ export function ExaminationsPage() {
     setErrors(next);
     if (Object.keys(next).length > 0) return;
 
-    if (editingExam) {
-      updateExamination(editingExam.id, form);
-    } else {
-      createExamination(form);
+    const result = editingExam
+      ? await updateExamination(editingExam.id, form)
+      : await createExamination(form);
+    if (result?.ok) {
+      setModalOpen(false);
     }
-    setModalOpen(false);
   };
 
   const filtered = useMemo(() => {
@@ -115,7 +115,12 @@ export function ExaminationsPage() {
   }, [examinations, query, statusFilter]);
 
   const submittedIds = useMemo(
-    () => new Set(submissions.filter((s) => s.studentId === user?.id).map((s) => s.examId)),
+    () =>
+      new Set(
+        submissions
+          .filter((s) => String(s.studentId) === String(user?.id))
+          .map((s) => String(s.examId))
+      ),
     [submissions, user?.id]
   );
 
@@ -194,7 +199,7 @@ export function ExaminationsPage() {
                 Questions
               </Link>
             </>
-          ) : exam.status === 'active' && !submittedIds.has(exam.id) ? (
+          ) : exam.status === 'active' && !submittedIds.has(String(exam.id)) ? (
             <Link
               to={`/student/upload?exam=${exam.id}`}
               className="inline-flex items-center gap-1 rounded border border-brand-200 bg-brand-50 px-2.5 py-1 text-xs font-medium text-brand-700 hover:bg-brand-100"
@@ -202,7 +207,7 @@ export function ExaminationsPage() {
               <Upload className="h-3 w-3" />
               Upload
             </Link>
-          ) : submittedIds.has(exam.id) ? (
+          ) : submittedIds.has(String(exam.id)) ? (
             <StatusBadge status="submitted" />
           ) : null}
         </div>

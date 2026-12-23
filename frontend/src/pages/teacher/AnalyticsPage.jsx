@@ -1,4 +1,3 @@
-import { useMemo } from 'react';
 import {
   Bar,
   BarChart,
@@ -12,46 +11,31 @@ import {
   YAxis,
 } from 'recharts';
 import { useApp } from '../../context/AppContext';
-import {
-  ANALYTICS_TREND_DATA,
-  MARKS_DISTRIBUTION_DATA,
-  SUBJECT_PERFORMANCE_DATA,
-} from '../../data/mockData';
-import {
-  calculatePercentage,
-  sumAwardedMarks,
-  sumQuestionMarks,
-} from '../../utils/formatters';
 import { ChartCard, PageTitle } from '../../components/common';
 
 export function AnalyticsPage() {
-  const { submissions } = useApp();
-
-  const studentComparison = useMemo(() => {
-    const grouped = {};
-    submissions.forEach((sub) => {
-      const obt = sumAwardedMarks(sub.evaluations);
-      const max = sumQuestionMarks(sub.evaluations);
-      const pct = calculatePercentage(obt, max);
-      if (!grouped[sub.studentName]) {
-        grouped[sub.studentName] = { student: sub.studentName.split(' ')[0], totalPct: 0, count: 0 };
-      }
-      grouped[sub.studentName].totalPct += pct;
-      grouped[sub.studentName].count += 1;
-    });
-    return Object.values(grouped).map((item) => ({
-      student: item.student,
-      avgPct: Math.round((item.totalPct / item.count) * 10) / 10,
-    }));
-  }, [submissions]);
+  const { analytics } = useApp();
+  const marksDistribution = analytics?.marks_distribution || [];
+  const examComparison = analytics?.exam_comparison || [];
+  const subjectPerformance = analytics?.subject_performance || [];
+  const studentComparison = analytics?.student_performance || [];
+  const hasResults = (analytics?.total_results || 0) > 0;
 
   return (
     <div>
       <PageTitle
         title="Performance Analytics"
-        subtitle="Class-wide marks distribution, subject comparisons, and examination trends (demonstration data)."
+        subtitle="Class-wide marks distribution, subject comparisons, and examination trends computed from evaluated results."
       />
 
+      {!hasResults ? (
+        <div className="surface-card p-10 text-center">
+          <p className="text-sm font-semibold text-navy-900">No evaluated results yet</p>
+          <p className="mt-1 text-xs text-ink-muted">
+            Analytics charts will populate automatically once student answer sheets are evaluated.
+          </p>
+        </div>
+      ) : (
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <ChartCard
           title="Marks Distribution"
@@ -59,7 +43,7 @@ export function AnalyticsPage() {
         >
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={MARKS_DISTRIBUTION_DATA} margin={{ top: 8, right: 12, left: -16, bottom: 0 }}>
+              <BarChart data={marksDistribution} margin={{ top: 8, right: 12, left: -16, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
                 <XAxis dataKey="range" tick={{ fill: '#64748B', fontSize: 12 }} axisLine={{ stroke: '#E2E8F0' }} tickLine={false} />
                 <YAxis allowDecimals={false} tick={{ fill: '#64748B', fontSize: 12 }} axisLine={false} tickLine={false} />
@@ -72,11 +56,11 @@ export function AnalyticsPage() {
 
         <ChartCard
           title="Examination Comparison"
-          subtitle="Average, highest, and lowest percentage scores over recent exams"
+          subtitle="Average, highest, and lowest percentage scores across examinations"
         >
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={ANALYTICS_TREND_DATA} margin={{ top: 8, right: 12, left: -16, bottom: 0 }}>
+              <LineChart data={examComparison} margin={{ top: 8, right: 12, left: -16, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
                 <XAxis dataKey="exam" tick={{ fill: '#64748B', fontSize: 12 }} axisLine={{ stroke: '#E2E8F0' }} tickLine={false} />
                 <YAxis domain={[0, 100]} tick={{ fill: '#64748B', fontSize: 12 }} axisLine={false} tickLine={false} />
@@ -96,7 +80,7 @@ export function AnalyticsPage() {
         >
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={SUBJECT_PERFORMANCE_DATA} margin={{ top: 8, right: 12, left: -16, bottom: 0 }}>
+              <BarChart data={subjectPerformance} margin={{ top: 8, right: 12, left: -16, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
                 <XAxis dataKey="subject" tick={{ fill: '#64748B', fontSize: 12 }} axisLine={{ stroke: '#E2E8F0' }} tickLine={false} />
                 <YAxis domain={[0, 100]} tick={{ fill: '#64748B', fontSize: 12 }} axisLine={false} tickLine={false} />
@@ -126,6 +110,7 @@ export function AnalyticsPage() {
           </div>
         </ChartCard>
       </div>
+      )}
     </div>
   );
 }

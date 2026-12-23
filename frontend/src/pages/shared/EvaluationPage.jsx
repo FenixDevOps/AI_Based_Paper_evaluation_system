@@ -51,16 +51,18 @@ function MetricBar({ label, value }) {
 }
 
 export function EvaluationPage() {
-  const { user, submissions, saveEvaluationReview } = useApp();
+  const { user, submissions, saveEvaluationReview, runEvaluation } = useApp();
   const isTeacher = user?.role === 'teacher';
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [statusFilter, setStatusFilter] = useState(searchParams.get('filter') || 'all');
+  const [evaluating, setEvaluating] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   const visibleSubmissions = useMemo(() => {
     const base = isTeacher
       ? submissions
-      : submissions.filter((s) => s.studentId === user?.id);
+      : submissions.filter((s) => String(s.studentId) === String(user?.id));
     if (statusFilter === 'all') return base;
     return base.filter((s) => s.status === statusFilter);
   }, [isTeacher, submissions, user?.id, statusFilter]);
@@ -73,13 +75,15 @@ export function EvaluationPage() {
     const paramSub = searchParams.get('submission');
     if (paramSub) {
       setSelectedId(paramSub);
-    } else if (!visibleSubmissions.some((s) => s.id === selectedId)) {
+    } else if (!visibleSubmissions.some((s) => String(s.id) === String(selectedId))) {
       setSelectedId(visibleSubmissions[0]?.id || '');
     }
   }, [searchParams, visibleSubmissions, selectedId]);
 
   const activeSub =
-    submissions.find((s) => s.id === selectedId && (isTeacher || s.studentId === user?.id)) ||
+    submissions.find(
+      (s) => String(s.id) === String(selectedId) && (isTeacher || String(s.studentId) === String(user?.id))
+    ) ||
     visibleSubmissions[0] ||
     null;
 
@@ -115,10 +119,11 @@ export function EvaluationPage() {
   const percentage = calculatePercentage(totalAwarded, totalMax);
   const grade = calculateGrade(percentage);
 
-  const handleAction = (mode) => {
+  const handleAction = async (mode) => {
     if (!activeSub) return;
+    setSaving(true);
     if (mode === 'approve') {
-      saveEvaluationReview(activeSub.id, {
+      await saveEvaluationReview(activeSub.id, {
         evaluations: draftEvals,
         teacherComment: draftComment,
         status: 'evaluated',
@@ -126,7 +131,7 @@ export function EvaluationPage() {
         requiresManualReview: false,
       });
     } else if (mode === 'review') {
-      saveEvaluationReview(activeSub.id, {
+      await saveEvaluationReview(activeSub.id, {
         evaluations: draftEvals,
         teacherComment: draftComment,
         status: 'needs_review',
@@ -134,7 +139,7 @@ export function EvaluationPage() {
         requiresManualReview: true,
       });
     } else {
-      saveEvaluationReview(activeSub.id, {
+      await saveEvaluationReview(activeSub.id, {
         evaluations: draftEvals,
         teacherComment: draftComment,
         status: activeSub.status,
@@ -142,6 +147,14 @@ export function EvaluationPage() {
         requiresManualReview: activeSub.requiresManualReview,
       });
     }
+    setSaving(false);
+  };
+
+  const handleRunEvaluation = async () => {
+    if (!activeSub) return;
+    setEvaluating(true);
+    await runEvaluation(activeSub.id);
+    setEvaluating(false);
   };
 
   return (
@@ -158,7 +171,7 @@ export function EvaluationPage() {
       <div className="mb-5 flex items-start gap-2.5 rounded-md border border-blue-200 bg-brand-50 px-4 py-2.5 text-xs text-brand-800">
         <Info className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
         <p>
-          <strong>Demonstration Evaluation Data:</strong> The scores and feedback shown below illustrate the Phase 1/2 Python engine output format using local sample data. Live backend API execution is planned for Phase 5.
+          <strong>Live OCR &amp; AI Evaluation:</strong> Scores and feedback below are generated directly by the Phase 3 EasyOCR/PyMuPDF pipeline and the Phase 1 rubric-based AI evaluation engine.
         </p>
       </div>
 
@@ -259,9 +272,11 @@ export function EvaluationPage() {
                         {activeSub.examTitle}
                       </h2>
                       <StatusBadge status={activeSub.status} />
-                      <span className="rounded border border-slate-200 bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-600">
-                        Demo Data
-                      </span>
+                      {activeSub.resultId && (
+                        <span className="rounded border border-green-200 bg-green-50 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-green-700">
+                          AI Evaluated
+                        </span>
+                      )}
                     </div>
                     <p className="mt-1 text-xs text-ink-muted">
                       {activeSub.studentName} ({activeSub.rollNumber}) · Submitted {formatDate(activeSub.submittedAt)} · File:{' '}
@@ -301,6 +316,23 @@ export function EvaluationPage() {
                   </div>
                 </div>
               </div>
+
+              {/* Pending submission trigger */}
+              {!activeSub.resultId && (
+                <div className="surface-card p-6 text-center space-y-3">
+                  <p className="text-sm font-semibold text-navy-900">
+                    This answer sheet has not been evaluated yet.
+                  </p>
+                  <p className="text-xs text-ink-muted">
+                    Run the Phase 3 OCR extractor and Phase 1 AI evaluation engine to generate question-wise marks and feedback.
+                  </p>
+                  <div className="pt-1">
+                    <PrimaryButton onClick={handleRunEvaluation} disabled={evaluating}>
+                      {evaluating ? 'Running OCR & AI Evaluation...' : 'Run OCR & AI Evaluation'}
+                    </PrimaryButton>
+                  </div>
+                </div>
+              )}
 
               {/* Question-wise breakdown */}
               {draftEvals.map((ev, idx) => (
@@ -448,11 +480,11 @@ export function EvaluationPage() {
                       Request Manual Review
                     </button>
                     <div className="flex flex-wrap items-center gap-2">
-                      <SecondaryButton onClick={() => handleAction('draft')}>
+                      <SecondaryButton onClick={() => handleAction('draft')} disabled={saving || !activeSub.resultId}>
                         <Save className="h-4 w-4" />
                         Save Draft
                       </SecondaryButton>
-                      <PrimaryButton onClick={() => handleAction('approve')}>
+                      <PrimaryButton onClick={() => handleAction('approve')} disabled={saving || !activeSub.resultId}>
                         <CheckCircle2 className="h-4 w-4" />
                         Approve Marks ({totalAwarded}/{totalMax})
                       </PrimaryButton>

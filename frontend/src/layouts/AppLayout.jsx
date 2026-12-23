@@ -20,7 +20,7 @@ const ROUTE_META = {
 };
 
 export function AppLayout() {
-  const { user, notifications, markAllNotificationsRead, logout } = useApp();
+  const { user, apiConnected, notifications, markAllNotificationsRead, logout } = useApp();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
@@ -56,6 +56,7 @@ export function AppLayout() {
           title={meta.title}
           breadcrumbs={meta.breadcrumbs}
           user={user}
+          apiConnected={apiConnected}
           notifications={notifications}
           onMarkAllRead={markAllNotificationsRead}
           onOpenMobileMenu={() => setMobileOpen(true)}

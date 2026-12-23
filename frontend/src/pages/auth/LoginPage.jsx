@@ -10,12 +10,13 @@ export function LoginPage() {
   const navigate = useNavigate();
 
   const [role, setRole] = useState('teacher');
-  const [email, setEmail] = useState('kavitha.nair@college.edu');
-  const [password, setPassword] = useState('Password@123');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
   const [errors, setErrors] = useState({});
   const [authError, setAuthError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [forgotOpen, setForgotOpen] = useState(false);
   const [resetEmail, setResetEmail] = useState('');
 
@@ -23,15 +24,9 @@ export function LoginPage() {
     setRole(nextRole);
     setAuthError('');
     setErrors({});
-    if (nextRole === 'teacher') {
-      setEmail('kavitha.nair@college.edu');
-    } else {
-      setEmail('aarav.sharma@college.edu');
-    }
-    setPassword('Password@123');
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const nextErrors = {};
     if (!email.trim()) nextErrors.email = 'Email address is required.';
@@ -43,7 +38,9 @@ export function LoginPage() {
     setAuthError('');
     if (Object.keys(nextErrors).length > 0) return;
 
-    const result = login({ email, password, role });
+    setSubmitting(true);
+    const result = await login({ email, password, role });
+    setSubmitting(false);
     if (!result.ok) {
       setAuthError(result.error);
       return;
@@ -113,7 +110,7 @@ export function LoginPage() {
 
         <div className="flex items-center gap-2 text-xs text-slate-400">
           <ShieldCheck className="h-4 w-4 text-slate-400" />
-          <span>Academic Demo Workspace — Frontend Phase 4</span>
+          <span>GradeLens — Connected FastAPI + JWT Auth</span>
         </div>
       </div>
 
@@ -143,7 +140,7 @@ export function LoginPage() {
             <div className="mb-5 flex items-start gap-2 rounded-md border border-blue-200 bg-brand-50 px-3 py-2.5 text-xs text-brand-800">
               <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-600" />
               <p className="leading-relaxed">
-                <strong>Frontend Demo Mode:</strong> No backend server is connected yet. Use the pre-filled demo credentials (<code className="font-mono text-[11px]">Password@123</code>) to explore locally.
+                <strong>Backend Authentication:</strong> Sign in with your registered teacher or student account. New users can create an account below.
               </p>
             </div>
 
@@ -245,8 +242,8 @@ export function LoginPage() {
                 </div>
               )}
 
-              <PrimaryButton type="submit" className="w-full py-2.5">
-                Sign in as {role === 'teacher' ? 'Teacher' : 'Student'}
+              <PrimaryButton type="submit" className="w-full py-2.5" disabled={submitting}>
+                {submitting ? 'Signing in...' : `Sign in as ${role === 'teacher' ? 'Teacher' : 'Student'}`}
               </PrimaryButton>
             </form>
 

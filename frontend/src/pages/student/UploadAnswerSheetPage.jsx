@@ -21,7 +21,7 @@ const ALLOWED_EXTS = ['.pdf', '.jpg', '.jpeg', '.png'];
 const MAX_SIZE_BYTES = 15 * 1024 * 1024;
 
 export function UploadAnswerSheetPage() {
-  const { examinations, examTotalsMap, submitAnswerSheet } = useApp();
+  const { examinations, examTotalsMap, submitAnswerSheet, runEvaluation } = useApp();
   const [searchParams] = useSearchParams();
 
   const openExams = examinations.filter((e) => e.status === 'active' || e.status === 'upcoming');
@@ -31,15 +31,20 @@ export function UploadAnswerSheetPage() {
   const [file, setFile] = useState(null);
   const [fileError, setFileError] = useState('');
   const [uploading, setUploading] = useState(false);
+  const [evaluating, setEvaluating] = useState(false);
   const [progress, setProgress] = useState(0);
   const [confirmation, setConfirmation] = useState(null);
 
   useEffect(() => {
     const paramExam = searchParams.get('exam');
     if (paramExam) setSelectedExamId(paramExam);
-  }, [searchParams]);
+    else if (!selectedExamId && examinations.length > 0) {
+      setSelectedExamId(openExams[0]?.id || examinations[0].id);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams, examinations]);
 
-  const selectedExam = examinations.find((e) => e.id === selectedExamId);
+  const selectedExam = examinations.find((e) => String(e.id) === String(selectedExamId));
 
   const handleFileSelect = (chosen) => {
     setFileError('');
@@ -63,7 +68,7 @@ export function UploadAnswerSheetPage() {
     setFile(chosen);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!selectedExam) {
       setFileError('Please select an examination.');
@@ -75,30 +80,30 @@ export function UploadAnswerSheetPage() {
     }
 
     setUploading(true);
-    setProgress(15);
+    setProgress(5);
+    const result = await submitAnswerSheet({
+      examId: selectedExam.id,
+      file,
+      onProgress: (pct) => setProgress(pct),
+    });
+    setUploading(false);
+    if (!result?.ok) {
+      setFileError(result?.error || 'Upload failed.');
+      return;
+    }
+    setProgress(100);
+    setConfirmation(result.submission);
+    setFile(null);
+  };
 
-    const timer = window.setInterval(() => {
-      setProgress((prev) => {
-        if (prev >= 100) {
-          window.clearInterval(timer);
-          return 100;
-        }
-        return prev + 25;
-      });
-    }, 180);
-
-    window.setTimeout(() => {
-      window.clearInterval(timer);
-      setProgress(100);
-      setUploading(false);
-      const created = submitAnswerSheet({
-        examId: selectedExam.id,
-        fileName: file.name,
-        fileSize: file.size,
-      });
-      setConfirmation(created);
-      setFile(null);
-    }, 950);
+  const handleRunEvalNow = async () => {
+    if (!confirmation) return;
+    setEvaluating(true);
+    const res = await runEvaluation(confirmation.id);
+    setEvaluating(false);
+    if (res?.ok) {
+      setConfirmation(res.submission);
+    }
   };
 
   if (confirmation) {
@@ -108,21 +113,29 @@ export function UploadAnswerSheetPage() {
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-green-50 text-status-success">
             <CheckCircle2 className="h-6 w-6" />
           </div>
-          <h1 className="text-xl font-semibold text-navy-900">Answer Sheet Submitted</h1>
+          <h1 className="text-xl font-semibold text-navy-900">
+            {confirmation.resultId ? 'Evaluation Complete' : 'Answer Sheet Submitted'}
+          </h1>
           <p className="mt-2 text-sm text-ink-muted">
-            Your file <span className="font-medium text-navy-900">{confirmation.fileName}</span> has been recorded for{' '}
+            Your file <span className="font-medium text-navy-900">{confirmation.fileName}</span> has been uploaded for{' '}
             <span className="font-medium text-navy-900">{confirmation.examTitle}</span>.
           </p>
           <div className="mt-5 rounded-md border border-slate-200 bg-slate-50 px-4 py-3 text-left text-xs space-y-1.5">
-            <p><span className="text-ink-muted">Submission ID:</span> <span className="font-mono font-medium text-navy-900">{confirmation.id}</span></p>
+            <p><span className="text-ink-muted">Submission ID:</span> <span className="font-mono font-medium text-navy-900">#{confirmation.id}</span></p>
             <p><span className="text-ink-muted">Date:</span> <span className="font-medium text-navy-900">{formatDate(confirmation.submittedAt)}</span></p>
-            <p><span className="text-ink-muted">Status:</span> <span className="font-medium text-status-warning">Pending evaluation (Demo Mode)</span></p>
+            <p><span className="text-ink-muted">OCR Status:</span> <span className="font-medium text-navy-900">{confirmation.ocrStatus || 'Uploaded'}</span></p>
+            <p><span className="text-ink-muted">Evaluation Status:</span> <span className="font-medium text-status-warning">{confirmation.evaluationStatus || 'Uploaded'}</span></p>
           </div>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-            <SecondaryButton onClick={() => setConfirmation(null)}>
+            <SecondaryButton onClick={() => setConfirmation(null)} disabled={evaluating}>
               Upload Another Sheet
             </SecondaryButton>
-            <Link to="/student/evaluations">
+            {!confirmation.resultId && (
+              <PrimaryButton onClick={handleRunEvalNow} disabled={evaluating}>
+                {evaluating ? 'Running OCR & AI...' : 'Run OCR & AI Evaluation'}
+              </PrimaryButton>
+            )}
+            <Link to={`/student/evaluations?submission=${confirmation.id}`}>
               <PrimaryButton>View My Evaluations</PrimaryButton>
             </Link>
           </div>
@@ -141,7 +154,7 @@ export function UploadAnswerSheetPage() {
       <div className="mb-5 flex items-start gap-2.5 rounded-md border border-blue-200 bg-brand-50 px-4 py-3 text-xs text-brand-800">
         <Info className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
         <p className="leading-relaxed">
-          <strong>Frontend Demonstration Upload:</strong> File validation and submission confirmation work locally in your browser. Actual PDF/image OCR extraction lives in the standalone Phase 3 Python engine (<code className="font-mono text-[11px]">ocr_main.py</code>) and will be wired through a backend API in Phase 5.
+          <strong>Live Backend Upload:</strong> Uploaded PDF/JPG/JPEG/PNG files are validated and stored securely on the FastAPI server, then processed by the existing Phase 3 OCR engine and Phase 1 AI evaluation engine.
         </p>
       </div>
 
@@ -206,7 +219,7 @@ export function UploadAnswerSheetPage() {
         {uploading && (
           <div>
             <div className="mb-1.5 flex items-center justify-between text-xs">
-              <span className="font-medium text-navy-900">Uploading answer sheet (demo progress)...</span>
+              <span className="font-medium text-navy-900">Uploading answer sheet...</span>
               <span className="tabular-nums text-ink-muted">{progress}%</span>
             </div>
             <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200">

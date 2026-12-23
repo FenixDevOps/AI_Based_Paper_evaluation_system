@@ -21,6 +21,7 @@ export function RegisterPage() {
   const [showConfirm, setShowConfirm] = useState(false);
   const [errors, setErrors] = useState({});
   const [submitError, setSubmitError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
   const handleChange = (field, value) => {
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -28,7 +29,7 @@ export function RegisterPage() {
     setSubmitError('');
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const next = {};
     if (!form.name.trim() || form.name.trim().length < 2) {
@@ -45,7 +46,9 @@ export function RegisterPage() {
     setErrors(next);
     if (Object.keys(next).length > 0) return;
 
-    const result = register(form);
+    setSubmitting(true);
+    const result = await register(form);
+    setSubmitting(false);
     if (!result.ok) {
       setSubmitError(result.error);
       return;
@@ -81,8 +84,7 @@ export function RegisterPage() {
           <div className="mb-5 flex items-start gap-2 rounded-md border border-blue-200 bg-brand-50 px-3 py-2.5 text-xs text-brand-800">
             <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-600" />
             <p>
-              <strong>Local Demo Registration:</strong> Accounts are stored in browser{' '}
-              <code className="font-mono text-[11px]">localStorage</code> only, not a production auth server.
+              <strong>Secure Registration:</strong> Your account is created on the FastAPI backend with bcrypt password hashing and JWT authentication.
             </p>
           </div>
 
@@ -208,8 +210,8 @@ export function RegisterPage() {
               </div>
             )}
 
-            <PrimaryButton type="submit" className="w-full py-2.5">
-              Create account
+            <PrimaryButton type="submit" className="w-full py-2.5" disabled={submitting}>
+              {submitting ? 'Creating account...' : 'Create account'}
             </PrimaryButton>
           </form>
 

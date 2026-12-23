@@ -19,7 +19,6 @@ import {
   YAxis,
 } from 'recharts';
 import { useApp } from '../../context/AppContext';
-import { SUBJECT_PERFORMANCE_DATA } from '../../data/mockData';
 import {
   formatDate,
   sumAwardedMarks,
@@ -36,9 +35,11 @@ import {
 } from '../../components/common';
 
 export function TeacherDashboard() {
-  const { user, examinations, submissions, examTotalsMap } = useApp();
+  const { user, examinations, submissions, analytics, examTotalsMap } = useApp();
+  const subjectPerformance = analytics?.subject_performance || [];
 
   const totalStudents = Math.max(
+    0,
     ...examinations.map((e) => e.enrolledStudents || 0),
     new Set(submissions.map((s) => s.studentId)).size
   );
@@ -163,7 +164,7 @@ export function TeacherDashboard() {
             <div>
               <h2 className="text-sm font-semibold text-navy-900">Recent Submissions</h2>
               <p className="text-xs text-ink-muted">
-                Latest uploaded answer sheets awaiting verification or approval (demo data)
+                Latest uploaded answer sheets awaiting verification or approval
               </p>
             </div>
             <Link
@@ -238,16 +239,21 @@ export function TeacherDashboard() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <ChartCard
           title="Subject-Wise Average Performance"
-          subtitle="Mean score percentage across recent evaluations (demo data)"
+          subtitle="Mean score percentage across evaluated submissions"
           action={
             <Link to="/teacher/analytics" className="text-xs font-medium text-brand-600 hover:text-brand-700">
               Full analytics
             </Link>
           }
         >
+          {subjectPerformance.length === 0 ? (
+            <p className="py-20 text-center text-xs text-ink-muted">
+              Evaluated submissions will appear here once graded.
+            </p>
+          ) : (
           <div className="h-60 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={SUBJECT_PERFORMANCE_DATA} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
+              <BarChart data={subjectPerformance} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
                 <XAxis dataKey="subject" tick={{ fill: '#64748B', fontSize: 12 }} axisLine={{ stroke: '#E2E8F0' }} tickLine={false} />
                 <YAxis domain={[0, 100]} tick={{ fill: '#64748B', fontSize: 12 }} axisLine={false} tickLine={false} />
@@ -263,6 +269,7 @@ export function TeacherDashboard() {
               </BarChart>
             </ResponsiveContainer>
           </div>
+          )}
         </ChartCard>
 
         <div className="surface-card flex flex-col">

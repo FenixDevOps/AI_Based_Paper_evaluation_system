@@ -13,7 +13,9 @@ export function ProfilePage() {
   });
   const [errors, setErrors] = useState({});
 
-  const handleSave = (e) => {
+  const [saving, setSaving] = useState(false);
+
+  const handleSave = async (e) => {
     e.preventDefault();
     const next = {};
     if (!form.name.trim()) next.name = 'Full name is required.';
@@ -22,11 +24,13 @@ export function ProfilePage() {
     if (!form.institution.trim()) next.institution = 'Institution is required.';
     setErrors(next);
     if (Object.keys(next).length > 0) return;
-    updateProfile({
+    setSaving(true);
+    await updateProfile({
       name: form.name.trim(),
       email: form.email.trim(),
       institution: form.institution.trim(),
     });
+    setSaving(false);
   };
 
   return (
@@ -98,9 +102,9 @@ export function ProfilePage() {
           </div>
 
           <div className="flex justify-end border-t border-slate-200 pt-4">
-            <PrimaryButton type="submit">
+            <PrimaryButton type="submit" disabled={saving}>
               <Save className="h-4 w-4" />
-              Save Changes
+              {saving ? 'Saving...' : 'Save Changes'}
             </PrimaryButton>
           </div>
         </form>
