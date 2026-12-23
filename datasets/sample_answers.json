@@ -1,0 +1,134 @@
+{
+  "description": "Sample question set demonstrating the Phase 1 AI Answer Evaluation Engine.",
+  "questions": [
+    {
+      "id": "Q1",
+      "question": "Explain DBMS and its main features with an example.",
+      "reference_answer": "A Database Management System (DBMS) is software used to define, create, store, retrieve, secure, and manage structured data efficiently in a database. It enables reliable data storage on disk, fast data retrieval through queries, strong data security through authentication and access control, and organized data management to maintain consistency and reduce redundancy. For example, MySQL and PostgreSQL are widely used DBMS platforms in banking and university systems.",
+      "max_marks": 10,
+      "rubric": {
+        "Definition": 2,
+        "Explanation": 3,
+        "Important concepts": 3,
+        "Example": 2
+      },
+      "keywords": [
+        "Data storage",
+        "Data retrieval",
+        "Data security",
+        "Data management"
+      ],
+      "concepts": [
+        {
+          "name": "Database definition",
+          "description": "DBMS is software used to define, create, and organize databases.",
+          "aliases": ["software for databases", "what is dbms"]
+        },
+        {
+          "name": "Data storage",
+          "description": "Storing and persisting structured data reliably in a database.",
+          "aliases": ["store information", "saving data"]
+        },
+        {
+          "name": "Data retrieval",
+          "description": "Retrieving, querying, and accessing stored data efficiently.",
+          "aliases": ["fetch data", "query data", "retrieve information"]
+        },
+        {
+          "name": "Data security",
+          "description": "Protecting data against unauthorized access using authentication and access control.",
+          "aliases": ["data protection", "access control", "encryption"]
+        },
+        {
+          "name": "Data management",
+          "description": "Managing, updating, and organizing data to maintain consistency and reduce redundancy.",
+          "aliases": ["manage information", "consistency", "reduce redundancy"]
+        },
+        {
+          "name": "Example",
+          "description": "A concrete DBMS example such as MySQL, PostgreSQL, or Oracle.",
+          "aliases": ["MySQL", "PostgreSQL", "Oracle", "MongoDB"]
+        }
+      ],
+      "sample_student_answer": "DBMS is software used to store and manage information. It helps users retrieve data easily when needed."
+    },
+    {
+      "id": "Q2",
+      "question": "What is Python and why is it popular?",
+      "reference_answer": "Python is a high-level, interpreted, general-purpose programming language known for its simple and readable syntax. It supports multiple programming paradigms including object-oriented and procedural programming, has a large standard library, and is platform-independent. For example, Python is commonly used in web development, automation, and machine learning.",
+      "max_marks": 5,
+      "rubric": {
+        "Definition": 1.5,
+        "Explanation": 2.0,
+        "Example": 1.5
+      },
+      "keywords": [
+        "high-level",
+        "interpreted",
+        "readable syntax",
+        "standard library",
+        "platform-independent"
+      ],
+      "concepts": [
+        {
+          "name": "Python definition",
+          "description": "Python is a high-level, interpreted, general-purpose programming language."
+        },
+        {
+          "name": "Readability",
+          "description": "Python has simple, easy-to-understand, readable syntax for developers."
+        },
+        {
+          "name": "Libraries and portability",
+          "description": "Python provides a large standard library and is platform-independent."
+        },
+        {
+          "name": "Example",
+          "description": "Applications such as machine learning, automation, or web development."
+        }
+      ],
+      "sample_student_answer": "Python is a programming language that is easy for developers to understand and write. It runs line by line with an interpreter and is widely used for example in machine learning and web automation."
+    },
+    {
+      "id": "Q3",
+      "question": "Explain the Stack data structure and its operations.",
+      "reference_answer": "A stack is a linear data structure that follows the Last In, First Out (LIFO) principle, where the most recently inserted element is removed first. Its primary operations are push (inserting an element onto the top), pop (removing the top element), and peek (viewing the top element without removing it). All basic operations typically run in O(1) time. For example, a stack is used in function call management and undo features.",
+      "max_marks": 10,
+      "rubric": {
+        "Definition": 2,
+        "Explanation": 3,
+        "Important concepts": 3,
+        "Example": 2
+      },
+      "keywords": [
+        "LIFO",
+        "push",
+        "pop",
+        "peek",
+        "O(1)"
+      ],
+      "concepts": [
+        {
+          "name": "Stack definition",
+          "description": "A stack is a linear data structure following the Last In First Out (LIFO) principle.",
+          "aliases": ["LIFO", "last in first out"]
+        },
+        {
+          "name": "Push and pop operations",
+          "description": "Push inserts an element on top of the stack and pop removes the top element.",
+          "aliases": ["insert and remove from top"]
+        },
+        {
+          "name": "Peek and complexity",
+          "description": "Peek inspects the top element and basic stack operations run in O(1) constant time.",
+          "aliases": ["top element", "O(1)"]
+        },
+        {
+          "name": "Example",
+          "description": "Practical applications such as undo/redo, expression evaluation, or function call stack."
+        }
+      ],
+      "sample_student_answer": "A stack is a linear data structure that works on LIFO order. Push adds an item to the top and pop removes the top item. It takes O(1) time. For example, text editors use stacks for undo operations."
+    }
+  ]
+}

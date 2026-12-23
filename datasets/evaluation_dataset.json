@@ -1,0 +1,224 @@
+{
+  "dataset_type": "curated_sample_benchmark",
+  "note": "Small curated sample dataset with illustrative manual reference marks across answer categories. Not a large-scale real-world exam benchmark; reported metrics are preliminary.",
+  "samples": [
+    {
+      "id": "E01",
+      "category": "correct",
+      "question": "Explain DBMS and its main features with an example.",
+      "reference_answer": "A Database Management System (DBMS) is software used to define, create, store, retrieve, secure, and manage structured data efficiently in a database. It supports reliable data storage, fast data retrieval through queries, strong data security via access control and encryption, and organized data management to ensure consistency and reduce redundancy. For example, MySQL and PostgreSQL are widely used DBMS tools in banking and university systems.",
+      "student_answer": "A Database Management System (DBMS) is software designed to create and manage databases. It enables reliable data storage on disk, fast data retrieval using queries, and data security through authentication and encryption. It also provides organized data management to maintain consistency and reduce redundancy. For example, MySQL and PostgreSQL are popular DBMS platforms used in banking applications.",
+      "max_marks": 10,
+      "rubric": { "Definition": 2, "Explanation": 3, "Important concepts": 3, "Example": 2 },
+      "keywords": ["Data storage", "Data retrieval", "Data security", "Data management"],
+      "concepts": [
+        { "name": "Database definition", "description": "DBMS is software used to define, create, and organize databases." },
+        { "name": "Data storage", "description": "Storing and persisting structured data reliably." },
+        { "name": "Data retrieval", "description": "Retrieving and querying stored data efficiently." },
+        { "name": "Data security", "description": "Protecting data via authentication, encryption, and access control." },
+        { "name": "Data management", "description": "Managing data to maintain consistency and reduce redundancy." },
+        { "name": "Example", "description": "Concrete example such as MySQL, PostgreSQL, or Oracle." }
+      ],
+      "human_marks": 9.5
+    },
+    {
+      "id": "E02",
+      "category": "partially_correct",
+      "question": "Explain DBMS and its main features with an example.",
+      "reference_answer": "A Database Management System (DBMS) is software used to define, create, store, retrieve, secure, and manage structured data efficiently in a database. It supports reliable data storage, fast data retrieval through queries, strong data security via access control and encryption, and organized data management to ensure consistency and reduce redundancy. For example, MySQL and PostgreSQL are widely used DBMS tools in banking and university systems.",
+      "student_answer": "DBMS is software used to store and manage information efficiently. It helps users retrieve data when required and reduces duplicate entries.",
+      "max_marks": 10,
+      "rubric": { "Definition": 2, "Explanation": 3, "Important concepts": 3, "Example": 2 },
+      "keywords": ["Data storage", "Data retrieval", "Data security", "Data management"],
+      "concepts": [
+        { "name": "Database definition", "description": "DBMS is software used to define, create, and organize databases." },
+        { "name": "Data storage", "description": "Storing and persisting structured data reliably." },
+        { "name": "Data retrieval", "description": "Retrieving and querying stored data efficiently." },
+        { "name": "Data security", "description": "Protecting data via authentication, encryption, and access control." },
+        { "name": "Data management", "description": "Managing data to maintain consistency and reduce redundancy." },
+        { "name": "Example", "description": "Concrete example such as MySQL, PostgreSQL, or Oracle." }
+      ],
+      "human_marks": 5.5
+    },
+    {
+      "id": "E03",
+      "category": "semantically_equivalent",
+      "question": "Explain DBMS and its main features with an example.",
+      "reference_answer": "A Database Management System (DBMS) is software used to define, create, store, retrieve, secure, and manage structured data efficiently in a database. It supports reliable data storage, fast data retrieval through queries, strong data security via access control and encryption, and organized data management to ensure consistency and reduce redundancy. For example, MySQL and PostgreSQL are widely used DBMS tools in banking and university systems.",
+      "student_answer": "Database software lets organizations keep structured records safely, fetch information quickly through queries, and organize files to avoid repetition. It also protects sensitive records using access control and authorization. A common real-world instance is PostgreSQL or Oracle used inside a hospital or bank.",
+      "max_marks": 10,
+      "rubric": { "Definition": 2, "Explanation": 3, "Important concepts": 3, "Example": 2 },
+      "keywords": ["Data storage", "Data retrieval", "Data security", "Data management"],
+      "concepts": [
+        { "name": "Database definition", "description": "DBMS is software used to define, create, and organize databases." },
+        { "name": "Data storage", "description": "Storing and persisting structured data reliably." },
+        { "name": "Data retrieval", "description": "Retrieving and querying stored data efficiently." },
+        { "name": "Data security", "description": "Protecting data via authentication, encryption, and access control." },
+        { "name": "Data management", "description": "Managing data to maintain consistency and reduce redundancy." },
+        { "name": "Example", "description": "Concrete example such as MySQL, PostgreSQL, or Oracle." }
+      ],
+      "human_marks": 9.0
+    },
+    {
+      "id": "E04",
+      "category": "incomplete",
+      "question": "Explain DBMS and its main features with an example.",
+      "reference_answer": "A Database Management System (DBMS) is software used to define, create, store, retrieve, secure, and manage structured data efficiently in a database. It supports reliable data storage, fast data retrieval through queries, strong data security via access control and encryption, and organized data management to ensure consistency and reduce redundancy. For example, MySQL and PostgreSQL are widely used DBMS tools in banking and university systems.",
+      "student_answer": "DBMS is software used to store data.",
+      "max_marks": 10,
+      "rubric": { "Definition": 2, "Explanation": 3, "Important concepts": 3, "Example": 2 },
+      "keywords": ["Data storage", "Data retrieval", "Data security", "Data management"],
+      "concepts": [
+        { "name": "Database definition", "description": "DBMS is software used to define, create, and organize databases." },
+        { "name": "Data storage", "description": "Storing and persisting structured data reliably." },
+        { "name": "Data retrieval", "description": "Retrieving and querying stored data efficiently." },
+        { "name": "Data security", "description": "Protecting data via authentication, encryption, and access control." },
+        { "name": "Data management", "description": "Managing data to maintain consistency and reduce redundancy." },
+        { "name": "Example", "description": "Concrete example such as MySQL, PostgreSQL, or Oracle." }
+      ],
+      "human_marks": 2.5
+    },
+    {
+      "id": "E05",
+      "category": "keyword_only",
+      "question": "Explain DBMS and its main features with an example.",
+      "reference_answer": "A Database Management System (DBMS) is software used to define, create, store, retrieve, secure, and manage structured data efficiently in a database. It supports reliable data storage, fast data retrieval through queries, strong data security via access control and encryption, and organized data management to ensure consistency and reduce redundancy. For example, MySQL and PostgreSQL are widely used DBMS tools in banking and university systems.",
+      "student_answer": "data storage, data retrieval, data security, data management, MySQL",
+      "max_marks": 10,
+      "rubric": { "Definition": 2, "Explanation": 3, "Important concepts": 3, "Example": 2 },
+      "keywords": ["Data storage", "Data retrieval", "Data security", "Data management"],
+      "concepts": [
+        { "name": "Database definition", "description": "DBMS is software used to define, create, and organize databases." },
+        { "name": "Data storage", "description": "Storing and persisting structured data reliably." },
+        { "name": "Data retrieval", "description": "Retrieving and querying stored data efficiently." },
+        { "name": "Data security", "description": "Protecting data via authentication, encryption, and access control." },
+        { "name": "Data management", "description": "Managing data to maintain consistency and reduce redundancy." },
+        { "name": "Example", "description": "Concrete example such as MySQL, PostgreSQL, or Oracle." }
+      ],
+      "human_marks": 2.0
+    },
+    {
+      "id": "E06",
+      "category": "incorrect",
+      "question": "Explain DBMS and its main features with an example.",
+      "reference_answer": "A Database Management System (DBMS) is software used to define, create, store, retrieve, secure, and manage structured data efficiently in a database. It supports reliable data storage, fast data retrieval through queries, strong data security via access control and encryption, and organized data management to ensure consistency and reduce redundancy. For example, MySQL and PostgreSQL are widely used DBMS tools in banking and university systems.",
+      "student_answer": "DBMS is a hardware cable used to cool the computer processor and display graphics on a monitor.",
+      "max_marks": 10,
+      "rubric": { "Definition": 2, "Explanation": 3, "Important concepts": 3, "Example": 2 },
+      "keywords": ["Data storage", "Data retrieval", "Data security", "Data management"],
+      "concepts": [
+        { "name": "Database definition", "description": "DBMS is software used to define, create, and organize databases." },
+        { "name": "Data storage", "description": "Storing and persisting structured data reliably." },
+        { "name": "Data retrieval", "description": "Retrieving and querying stored data efficiently." },
+        { "name": "Data security", "description": "Protecting data via authentication, encryption, and access control." },
+        { "name": "Data management", "description": "Managing data to maintain consistency and reduce redundancy." },
+        { "name": "Example", "description": "Concrete example such as MySQL, PostgreSQL, or Oracle." }
+      ],
+      "human_marks": 0.0
+    },
+    {
+      "id": "E07",
+      "category": "irrelevant",
+      "question": "Explain DBMS and its main features with an example.",
+      "reference_answer": "A Database Management System (DBMS) is software used to define, create, store, retrieve, secure, and manage structured data efficiently in a database. It supports reliable data storage, fast data retrieval through queries, strong data security via access control and encryption, and organized data management to ensure consistency and reduce redundancy. For example, MySQL and PostgreSQL are widely used DBMS tools in banking and university systems.",
+      "student_answer": "Photosynthesis is the biological process by which green plants convert sunlight, water, and carbon dioxide into glucose and oxygen inside chloroplasts.",
+      "max_marks": 10,
+      "rubric": { "Definition": 2, "Explanation": 3, "Important concepts": 3, "Example": 2 },
+      "keywords": ["Data storage", "Data retrieval", "Data security", "Data management"],
+      "concepts": [
+        { "name": "Database definition", "description": "DBMS is software used to define, create, and organize databases." },
+        { "name": "Data storage", "description": "Storing and persisting structured data reliably." },
+        { "name": "Data retrieval", "description": "Retrieving and querying stored data efficiently." },
+        { "name": "Data security", "description": "Protecting data via authentication, encryption, and access control." },
+        { "name": "Data management", "description": "Managing data to maintain consistency and reduce redundancy." },
+        { "name": "Example", "description": "Concrete example such as MySQL, PostgreSQL, or Oracle." }
+      ],
+      "human_marks": 0.0
+    },
+    {
+      "id": "E08",
+      "category": "correct",
+      "question": "Explain the Stack data structure and its operations.",
+      "reference_answer": "A stack is a linear data structure that follows the Last In, First Out (LIFO) principle. Its main operations are push to insert an element at the top, pop to remove the top element, and peek to view the top element. Basic stack operations take O(1) time. For example, stacks are used for undo functionality and function call management.",
+      "student_answer": "A stack is a linear data structure based on the Last In First Out (LIFO) principle. It supports push to add an element onto the top, pop to remove the top element, and peek to inspect the top value without deleting it. These operations run in O(1) constant time. For example, editors use a stack for undo operations.",
+      "max_marks": 10,
+      "rubric": { "Definition": 2, "Explanation": 3, "Important concepts": 3, "Example": 2 },
+      "keywords": ["LIFO", "push", "pop", "peek", "O(1)"],
+      "concepts": [
+        { "name": "Stack definition", "description": "Linear data structure following Last In First Out (LIFO) principle.", "aliases": ["LIFO"] },
+        { "name": "Push and pop", "description": "Push inserts at the top and pop removes the top element." },
+        { "name": "Peek and O(1)", "description": "Peek views top element and operations run in O(1) time." },
+        { "name": "Example", "description": "Used for undo functionality or function call stack." }
+      ],
+      "human_marks": 9.5
+    },
+    {
+      "id": "E09",
+      "category": "incorrect",
+      "question": "Explain the Stack data structure and its operations.",
+      "reference_answer": "A stack is a linear data structure that follows the Last In, First Out (LIFO) principle. Its main operations are push to insert an element at the top, pop to remove the top element, and peek to view the top element. Basic stack operations take O(1) time. For example, stacks are used for undo functionality and function call management.",
+      "student_answer": "A stack is a linear data structure that follows the FIFO principle where the first element inserted is removed first. Push and pop work at opposite ends.",
+      "max_marks": 10,
+      "rubric": { "Definition": 2, "Explanation": 3, "Important concepts": 3, "Example": 2 },
+      "keywords": ["LIFO", "push", "pop", "peek", "O(1)"],
+      "concepts": [
+        { "name": "Stack definition", "description": "Linear data structure following Last In First Out (LIFO) principle.", "aliases": ["LIFO"] },
+        { "name": "Push and pop", "description": "Push inserts at the top and pop removes the top element." },
+        { "name": "Peek and O(1)", "description": "Peek views top element and operations run in O(1) time." },
+        { "name": "Example", "description": "Used for undo functionality or function call stack." }
+      ],
+      "human_marks": 1.5
+    },
+    {
+      "id": "E10",
+      "category": "partially_correct",
+      "question": "What is Python and why is it popular?",
+      "reference_answer": "Python is a high-level, interpreted programming language with simple and readable syntax. It has a rich standard library and is platform-independent. For example, it is widely used in machine learning and web development.",
+      "student_answer": "Python is a high-level programming language that is easy for developers to read and understand. It is very popular for beginners.",
+      "max_marks": 10,
+      "rubric": { "Definition": 3, "Explanation": 4, "Example": 3 },
+      "keywords": ["high-level", "interpreted", "readable syntax", "standard library", "platform-independent"],
+      "concepts": [
+        { "name": "Python definition", "description": "Python is a high-level, interpreted programming language." },
+        { "name": "Readability", "description": "Simple and readable syntax for developers." },
+        { "name": "Library and portability", "description": "Rich standard library and platform independence." },
+        { "name": "Example", "description": "Used in machine learning, web development, or automation." }
+      ],
+      "human_marks": 4.5
+    },
+    {
+      "id": "E11",
+      "category": "semantically_equivalent",
+      "question": "What is Python and why is it popular?",
+      "reference_answer": "Python is a high-level, interpreted programming language with simple and readable syntax. It has a rich standard library and is platform-independent. For example, it is widely used in machine learning and web development.",
+      "student_answer": "Python is an abstracted, line-by-line executed coding language prized for its clean, human-readable style. Because it ships with extensive built-in modules and runs across multiple operating systems, developers frequently choose it for tasks such as automation and machine learning.",
+      "max_marks": 10,
+      "rubric": { "Definition": 3, "Explanation": 4, "Example": 3 },
+      "keywords": ["high-level", "interpreted", "readable syntax", "standard library", "platform-independent"],
+      "concepts": [
+        { "name": "Python definition", "description": "Python is a high-level, interpreted programming language." },
+        { "name": "Readability", "description": "Simple and readable syntax for developers." },
+        { "name": "Library and portability", "description": "Rich standard library and platform independence." },
+        { "name": "Example", "description": "Used in machine learning, web development, or automation." }
+      ],
+      "human_marks": 8.5
+    },
+    {
+      "id": "E12",
+      "category": "incomplete",
+      "question": "Explain the Stack data structure and its operations.",
+      "reference_answer": "A stack is a linear data structure that follows the Last In, First Out (LIFO) principle. Its main operations are push to insert an element at the top, pop to remove the top element, and peek to view the top element. Basic stack operations take O(1) time. For example, stacks are used for undo functionality and function call management.",
+      "student_answer": "A stack follows LIFO order and supports push and pop operations.",
+      "max_marks": 10,
+      "rubric": { "Definition": 2, "Explanation": 3, "Important concepts": 3, "Example": 2 },
+      "keywords": ["LIFO", "push", "pop", "peek", "O(1)"],
+      "concepts": [
+        { "name": "Stack definition", "description": "Linear data structure following Last In First Out (LIFO) principle.", "aliases": ["LIFO"] },
+        { "name": "Push and pop", "description": "Push inserts at the top and pop removes the top element." },
+        { "name": "Peek and O(1)", "description": "Peek views top element and operations run in O(1) time." },
+        { "name": "Example", "description": "Used for undo functionality or function call stack." }
+      ],
+      "human_marks": 4.0
+    }
+  ]
+}
