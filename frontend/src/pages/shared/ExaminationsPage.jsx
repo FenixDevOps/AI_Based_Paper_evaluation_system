@@ -7,12 +7,14 @@ import {
   Eye,
   Plus,
   Search,
+  Trash2,
   Upload,
   Users,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { formatDate } from '../../utils/formatters';
 import {
+  ConfirmDialog,
   DataTable,
   InputField,
   Modal,
@@ -36,7 +38,15 @@ const EMPTY_FORM = {
 };
 
 export function ExaminationsPage() {
-  const { user, examinations, examTotalsMap, submissions, createExamination, updateExamination } = useApp();
+  const {
+    user,
+    examinations,
+    examTotalsMap,
+    submissions,
+    createExamination,
+    updateExamination,
+    deleteExamination,
+  } = useApp();
   const isTeacher = user?.role === 'teacher';
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -45,6 +55,7 @@ export function ExaminationsPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingExam, setEditingExam] = useState(null);
   const [viewingExam, setViewingExam] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
   const [errors, setErrors] = useState({});
 
@@ -113,6 +124,15 @@ export function ExaminationsPage() {
       return matchesStatus && matchesQuery;
     });
   }, [examinations, query, statusFilter]);
+
+  const submissionCountsByExam = useMemo(() => {
+    const counts = {};
+    submissions.forEach((s) => {
+      const k = String(s.examId);
+      counts[k] = (counts[k] || 0) + 1;
+    });
+    return counts;
+  }, [submissions]);
 
   const submittedIds = useMemo(
     () =>
@@ -198,6 +218,14 @@ export function ExaminationsPage() {
               >
                 Questions
               </Link>
+              <button
+                type="button"
+                onClick={() => setDeleteTarget(exam)}
+                className="btn-ghost px-2 py-1 text-xs text-status-error hover:bg-red-50"
+                title="Delete examination"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+              </button>
             </>
           ) : exam.status === 'active' && !submittedIds.has(String(exam.id)) ? (
             <Link
@@ -248,7 +276,10 @@ export function ExaminationsPage() {
             />
           </div>
           <div className="flex flex-wrap items-center gap-1.5">
-            {['all', 'active', 'upcoming', 'completed'].map((st) => (
+            {(isTeacher
+              ? ['all', 'active', 'upcoming', 'completed', 'draft', 'archived']
+              : ['all', 'active', 'upcoming', 'completed']
+            ).map((st) => (
               <button
                 key={st}
                 type="button"
@@ -326,9 +357,11 @@ export function ExaminationsPage() {
             value={form.status}
             onChange={(e) => setForm({ ...form, status: e.target.value })}
           >
+            <option value="draft">Draft</option>
             <option value="upcoming">Upcoming</option>
             <option value="active">Active</option>
             <option value="completed">Completed</option>
+            <option value="archived">Archived</option>
           </InputField>
           <InputField
             label="Exam Date"
@@ -382,9 +415,16 @@ export function ExaminationsPage() {
           <>
             <SecondaryButton onClick={() => setViewingExam(null)}>Close</SecondaryButton>
             {isTeacher && viewingExam && (
-              <Link to={`/teacher/questions?exam=${viewingExam.id}`}>
-                <PrimaryButton>Manage Questions</PrimaryButton>
-              </Link>
+              <>
+                <Link to="/teacher/evaluations">
+                  <SecondaryButton>
+                    Submissions ({submissionCountsByExam[String(viewingExam.id)] || 0})
+                  </SecondaryButton>
+                </Link>
+                <Link to={`/teacher/questions?exam=${viewingExam.id}`}>
+                  <PrimaryButton>Manage Questions</PrimaryButton>
+                </Link>
+              </>
             )}
           </>
         }
@@ -451,6 +491,20 @@ export function ExaminationsPage() {
           </div>
         )}
       </Modal>
+      <ConfirmDialog
+        isOpen={Boolean(deleteTarget)}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={async () => {
+          if (deleteTarget) {
+            await deleteExamination(deleteTarget.id);
+          }
+          setDeleteTarget(null);
+        }}
+        title="Delete Examination"
+        message={`Delete "${deleteTarget?.title}"? Examinations with existing questions, submissions, or results are protected and should be archived instead.`}
+        confirmLabel="Delete Examination"
+        destructive
+      />
     </div>
   );
 }

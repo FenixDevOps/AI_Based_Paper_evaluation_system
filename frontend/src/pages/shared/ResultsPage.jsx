@@ -26,7 +26,9 @@ export function ResultsPage() {
   const rows = useMemo(() => {
     const base = isTeacher
       ? submissions
-      : submissions.filter((s) => String(s.studentId) === String(user?.id));
+      : submissions.filter(
+          (s) => String(s.studentId) === String(user?.id) && s.teacherApproved
+        );
     return base.map((sub) => {
       const obtained = sumAwardedMarks(sub.evaluations);
       const total = sumQuestionMarks(sub.evaluations);

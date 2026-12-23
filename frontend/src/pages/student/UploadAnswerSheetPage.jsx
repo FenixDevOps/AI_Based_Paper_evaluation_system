@@ -21,30 +21,35 @@ const ALLOWED_EXTS = ['.pdf', '.jpg', '.jpeg', '.png'];
 const MAX_SIZE_BYTES = 15 * 1024 * 1024;
 
 export function UploadAnswerSheetPage() {
-  const { examinations, examTotalsMap, submitAnswerSheet, runEvaluation } = useApp();
+  const { user, examinations, submissions, examTotalsMap, submitAnswerSheet } = useApp();
   const [searchParams] = useSearchParams();
 
-  const openExams = examinations.filter((e) => e.status === 'active' || e.status === 'upcoming');
+  const openExams = examinations.filter((e) => e.status === 'active');
+  const submittedExamIds = new Set(
+    submissions
+      .filter((s) => String(s.studentId) === String(user?.id))
+      .map((s) => String(s.examId))
+  );
   const [selectedExamId, setSelectedExamId] = useState(
-    searchParams.get('exam') || openExams[0]?.id || examinations[0]?.id || ''
+    searchParams.get('exam') || openExams[0]?.id || ''
   );
   const [file, setFile] = useState(null);
   const [fileError, setFileError] = useState('');
   const [uploading, setUploading] = useState(false);
-  const [evaluating, setEvaluating] = useState(false);
   const [progress, setProgress] = useState(0);
   const [confirmation, setConfirmation] = useState(null);
 
   useEffect(() => {
     const paramExam = searchParams.get('exam');
     if (paramExam) setSelectedExamId(paramExam);
-    else if (!selectedExamId && examinations.length > 0) {
-      setSelectedExamId(openExams[0]?.id || examinations[0].id);
+    else if (!selectedExamId && openExams.length > 0) {
+      setSelectedExamId(openExams[0].id);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams, examinations]);
 
   const selectedExam = examinations.find((e) => String(e.id) === String(selectedExamId));
+  const alreadySubmitted = selectedExam ? submittedExamIds.has(String(selectedExam.id)) : false;
 
   const handleFileSelect = (chosen) => {
     setFileError('');
@@ -96,16 +101,6 @@ export function UploadAnswerSheetPage() {
     setFile(null);
   };
 
-  const handleRunEvalNow = async () => {
-    if (!confirmation) return;
-    setEvaluating(true);
-    const res = await runEvaluation(confirmation.id);
-    setEvaluating(false);
-    if (res?.ok) {
-      setConfirmation(res.submission);
-    }
-  };
-
   if (confirmation) {
     return (
       <div className="max-w-2xl mx-auto">
@@ -113,30 +108,26 @@ export function UploadAnswerSheetPage() {
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-green-50 text-status-success">
             <CheckCircle2 className="h-6 w-6" />
           </div>
-          <h1 className="text-xl font-semibold text-navy-900">
-            {confirmation.resultId ? 'Evaluation Complete' : 'Answer Sheet Submitted'}
-          </h1>
+          <h1 className="text-xl font-semibold text-navy-900">Answer Sheet Submitted</h1>
           <p className="mt-2 text-sm text-ink-muted">
-            Your file <span className="font-medium text-navy-900">{confirmation.fileName}</span> has been uploaded for{' '}
+            Your file <span className="font-medium text-navy-900">{confirmation.fileName}</span> has been securely uploaded for{' '}
             <span className="font-medium text-navy-900">{confirmation.examTitle}</span>.
           </p>
           <div className="mt-5 rounded-md border border-slate-200 bg-slate-50 px-4 py-3 text-left text-xs space-y-1.5">
-            <p><span className="text-ink-muted">Submission ID:</span> <span className="font-mono font-medium text-navy-900">#{confirmation.id}</span></p>
+            <p><span className="text-ink-muted">Submission ID:</span> <span className="font-mono font-medium text-navy-900">{confirmation.id}</span></p>
             <p><span className="text-ink-muted">Date:</span> <span className="font-medium text-navy-900">{formatDate(confirmation.submittedAt)}</span></p>
             <p><span className="text-ink-muted">OCR Status:</span> <span className="font-medium text-navy-900">{confirmation.ocrStatus || 'Uploaded'}</span></p>
-            <p><span className="text-ink-muted">Evaluation Status:</span> <span className="font-medium text-status-warning">{confirmation.evaluationStatus || 'Uploaded'}</span></p>
+            <p><span className="text-ink-muted">Evaluation Status:</span> <span className="font-medium text-status-warning">{confirmation.evaluationStatus || 'Awaiting teacher review'}</span></p>
           </div>
+          <p className="mt-4 text-xs text-ink-muted">
+            Your instructor will run OCR extraction, AI evaluation, and approve final marks before results are published.
+          </p>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-            <SecondaryButton onClick={() => setConfirmation(null)} disabled={evaluating}>
-              Upload Another Sheet
+            <SecondaryButton onClick={() => setConfirmation(null)}>
+              Back to Upload
             </SecondaryButton>
-            {!confirmation.resultId && (
-              <PrimaryButton onClick={handleRunEvalNow} disabled={evaluating}>
-                {evaluating ? 'Running OCR & AI...' : 'Run OCR & AI Evaluation'}
-              </PrimaryButton>
-            )}
-            <Link to={`/student/evaluations?submission=${confirmation.id}`}>
-              <PrimaryButton>View My Evaluations</PrimaryButton>
+            <Link to="/student/dashboard">
+              <PrimaryButton>Return to Dashboard</PrimaryButton>
             </Link>
           </div>
         </div>
@@ -154,31 +145,44 @@ export function UploadAnswerSheetPage() {
       <div className="mb-5 flex items-start gap-2.5 rounded-md border border-blue-200 bg-brand-50 px-4 py-3 text-xs text-brand-800">
         <Info className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
         <p className="leading-relaxed">
-          <strong>Live Backend Upload:</strong> Uploaded PDF/JPG/JPEG/PNG files are validated and stored securely on the FastAPI server, then processed by the existing Phase 3 OCR engine and Phase 1 AI evaluation engine.
+          <strong>Secure Cloud Upload:</strong> Accepted PDF, JPG, JPEG, and PNG files (up to 15 MB) are stored privately in Supabase Storage. Only one submission is allowed per open examination.
         </p>
       </div>
 
       <form onSubmit={handleSubmit} className="surface-card p-6 space-y-6">
         <div>
           <label htmlFor="upload-exam" className="form-label">
-            1. Select Examination *
+            1. Select Open Examination *
           </label>
           <select
             id="upload-exam"
             value={selectedExamId}
-            onChange={(e) => setSelectedExamId(e.target.value)}
-            disabled={uploading}
+            onChange={(e) => {
+              setSelectedExamId(e.target.value);
+              setFileError('');
+            }}
+            disabled={uploading || openExams.length === 0}
             className="form-input"
           >
-            {examinations.map((exam) => (
-              <option key={exam.id} value={exam.id}>
-                {exam.code} — {exam.title} ({exam.status})
-              </option>
-            ))}
+            {openExams.length === 0 ? (
+              <option value="">No active examinations available</option>
+            ) : (
+              openExams.map((exam) => (
+                <option key={exam.id} value={exam.id}>
+                  {exam.code} — {exam.title}
+                  {submittedExamIds.has(String(exam.id)) ? ' (Already submitted)' : ''}
+                </option>
+              ))
+            )}
           </select>
           {selectedExam && (
             <p className="mt-2 text-xs text-ink-muted">
               {selectedExam.questions.length} question(s) · {examTotalsMap[selectedExam.id] || 0} marks · Due {formatDate(selectedExam.dueDate)}
+            </p>
+          )}
+          {alreadySubmitted && (
+            <p className="mt-2 rounded border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+              You have already submitted an answer sheet for this examination. Duplicate submissions are disabled.
             </p>
           )}
         </div>
@@ -235,7 +239,7 @@ export function UploadAnswerSheetPage() {
           <Link to="/student/dashboard">
             <SecondaryButton disabled={uploading}>Cancel</SecondaryButton>
           </Link>
-          <PrimaryButton type="submit" disabled={uploading || !file}>
+          <PrimaryButton type="submit" disabled={uploading || !file || !selectedExam || alreadySubmitted}>
             {uploading ? 'Submitting...' : 'Submit Answer Sheet'}
           </PrimaryButton>
         </div>

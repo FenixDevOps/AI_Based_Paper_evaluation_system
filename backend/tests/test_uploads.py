@@ -1,4 +1,4 @@
-"""Tests for secure multipart file uploads (valid PDF/PNG, invalid, empty, oversized, auth)."""
+"""Tests for secure multipart file uploads (valid PDF, invalid, empty, oversized, duplicate, auth)."""
 
 import pymupdf
 
@@ -30,18 +30,6 @@ def test_upload_validations(client):
     assert client.post("/upload", data={"exam_id": eid}, files={"file": ("sheet.pdf", pdf_bytes, "application/pdf")}).status_code == 401
     # Teacher cannot upload as student
     assert client.post("/upload", data={"exam_id": eid}, files={"file": ("sheet.pdf", pdf_bytes, "application/pdf")}, headers=auth_headers(t_tok)).status_code == 403
-
-    # Valid PDF upload with path-traversal name sanitized
-    ok = client.post(
-        "/upload",
-        data={"exam_id": eid},
-        files={"file": ("../../evil_sheet.pdf", pdf_bytes, "application/pdf")},
-        headers=auth_headers(s_tok),
-    )
-    assert ok.status_code == 201
-    body = ok.json()
-    assert body["original_filename"] == "evil_sheet.pdf"
-    assert body["ocr_status"] == "Uploaded"
 
     # Unsupported executable rejected
     bad_ext = client.post(
@@ -79,3 +67,24 @@ def test_upload_validations(client):
         headers=auth_headers(s_tok),
     )
     assert too_big.status_code == 413
+
+    # Valid PDF upload with path-traversal name sanitized
+    ok = client.post(
+        "/upload",
+        data={"exam_id": eid},
+        files={"file": ("../../evil_sheet.pdf", pdf_bytes, "application/pdf")},
+        headers=auth_headers(s_tok),
+    )
+    assert ok.status_code == 201
+    body = ok.json()
+    assert body["original_filename"] == "evil_sheet.pdf"
+    assert body["ocr_status"] == "Uploaded"
+
+    # Duplicate submission for same student + exam rejected (409)
+    dup = client.post(
+        "/upload",
+        data={"exam_id": eid},
+        files={"file": ("second.pdf", pdf_bytes, "application/pdf")},
+        headers=auth_headers(s_tok),
+    )
+    assert dup.status_code == 409

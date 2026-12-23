@@ -107,8 +107,9 @@ def test_full_real_ocr_and_ai_evaluation_and_teacher_modification(client):
     assert q2_eval["awarded_marks"] == 0.0  # empty answer MUST score 0
     assert res["requires_manual_review"] is True  # empty Q2 flagged!
 
-    # 5. Student can view own result but CANNOT modify marks
-    assert client.get(f"/results/{res_id}", headers=auth_headers(s_tok)).status_code == 200
+    # 5. Student CANNOT view unapproved provisional AI results OR modify marks
+    assert client.get(f"/results/{res_id}", headers=auth_headers(s_tok)).status_code == 403
+    assert client.get("/results", headers=auth_headers(s_tok)).json() == []
     assert (
         client.put(
             f"/results/{res_id}",
@@ -137,6 +138,12 @@ def test_full_real_ocr_and_ai_evaluation_and_teacher_modification(client):
     assert updated["question_wise_marks"][1]["original_ai_marks"] == 0.0
     assert updated["question_wise_marks"][1]["awarded_marks"] == 1.0
     assert len(updated["audit_history"]) >= 2
+
+    # 6b. Now that teacher APPROVED, student can view final approved result!
+    s_final = client.get(f"/results/{res_id}", headers=auth_headers(s_tok))
+    assert s_final.status_code == 200
+    assert s_final.json()["total_marks"] == updated["total_marks"]
+    assert len(client.get("/results", headers=auth_headers(s_tok)).json()) == 1
 
     # 7. Reject out-of-range marks
     bad_mod = client.put(

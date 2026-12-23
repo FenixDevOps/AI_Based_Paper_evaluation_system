@@ -46,6 +46,7 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int = 720
 
     # CORS
+    frontend_url: str = ""
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
 
     # File uploads
@@ -81,7 +82,12 @@ class Settings(BaseSettings):
 
     @property
     def cors_origin_list(self) -> List[str]:
-        return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+        origins = [o.strip().rstrip("/") for o in self.cors_origins.split(",") if o.strip()]
+        if self.frontend_url.strip():
+            fe = self.frontend_url.strip().rstrip("/")
+            if fe not in origins:
+                origins.append(fe)
+        return origins
 
     @property
     def ocr_language_list(self) -> List[str]:

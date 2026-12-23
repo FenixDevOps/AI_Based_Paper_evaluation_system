@@ -24,6 +24,7 @@ class SubmissionResponse(BaseModel):
     ocr_status: str
     evaluation_status: str
     ocr_confidence: Optional[float] = None
+    ocr_cleaned_text: str = ""
     error_message: str = ""
     submitted_at: datetime
     updated_at: datetime

@@ -39,10 +39,8 @@ export function StudentDashboard() {
   const submittedExamIds = new Set(mySubmissions.map((s) => String(s.examId)));
   const availableExams = examinations.filter((e) => e.status === 'active');
   const upcomingExams = examinations.filter((e) => e.status === 'upcoming');
-  const pendingSubs = mySubmissions.filter(
-    (s) => s.status === 'pending' || s.status === 'needs_review'
-  );
-  const evaluatedSubs = mySubmissions.filter((s) => s.status === 'evaluated');
+  const pendingSubs = mySubmissions.filter((s) => !s.teacherApproved);
+  const evaluatedSubs = mySubmissions.filter((s) => s.teacherApproved);
 
   const chartData = evaluatedSubs.map((sub) => {
     const obtained = sumAwardedMarks(sub.evaluations);

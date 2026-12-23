@@ -132,7 +132,10 @@ def _load_result_or_404(db: Session, result_id: uuid.UUID) -> PgResult:
 def list_results_for_user(db: Session, user: PgUser) -> List[PgResult]:
     stmt = _base_result_query().order_by(PgResult.updated_at.desc())
     if user.role == "student":
-        stmt = stmt.where(PgResult.student_id == user.id)
+        stmt = stmt.where(
+            PgResult.student_id == user.id,
+            PgResult.approval_status == "approved",
+        )
     else:
         stmt = stmt.join(PgExamination, PgResult.examination_id == PgExamination.id).where(
             PgExamination.teacher_id == user.id
@@ -142,11 +145,17 @@ def list_results_for_user(db: Session, user: PgUser) -> List[PgResult]:
 
 def get_result_for_user(db: Session, result_id: uuid.UUID, user: PgUser) -> PgResult:
     res = _load_result_or_404(db, result_id)
-    if user.role == "student" and res.student_id != user.id:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="You can only view your own evaluation results.",
-        )
+    if user.role == "student":
+        if res.student_id != user.id:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="You can only view your own evaluation results.",
+            )
+        if res.approval_status != "approved":
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Your result is awaiting teacher approval before release.",
+            )
     if user.role == "teacher" and res.examination.teacher_id != user.id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,

@@ -25,12 +25,19 @@ apiClient.interceptors.request.use((config) => {
   return config;
 });
 
+export const AUTH_EXPIRED_EVENT = 'gradelens:auth-expired';
+
 apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error?.response?.status === 401 && localStorage.getItem(TOKEN_KEY)) {
+    const reqUrl = String(error?.config?.url || '');
+    const isAuthAttempt = reqUrl.includes('/login') || reqUrl.includes('/register');
+    if (error?.response?.status === 401 && !isAuthAttempt && localStorage.getItem(TOKEN_KEY)) {
       localStorage.removeItem(TOKEN_KEY);
       localStorage.removeItem('gradelens_user');
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent(AUTH_EXPIRED_EVENT));
+      }
     }
     return Promise.reject(error);
   }
@@ -41,6 +48,9 @@ export function extractApiError(error, fallback = 'Request failed. Please try ag
   if (typeof detail === 'string' && detail.trim()) return detail;
   if (Array.isArray(detail) && detail.length > 0) {
     return detail.map((item) => item.msg || JSON.stringify(item)).join('; ');
+  }
+  if (error?.code === 'ECONNABORTED') {
+    return 'Request timed out while waiting for the backend server. Please try again.';
   }
   if (error?.message === 'Network Error') {
     return 'Cannot reach the backend server. Ensure FastAPI is running on ' + API_BASE_URL;
@@ -111,7 +121,7 @@ function mapUiStatus(evalStatus, approvalStatus) {
   if (approvalStatus === 'manual_review_required' || evalStatus === 'Manual review required') {
     return 'needs_review';
   }
-  if (evalStatus === 'Evaluation completed') return 'evaluated';
+  // Provisional AI evaluations remain 'pending' until explicitly approved by a teacher
   return 'pending';
 }
 
@@ -139,6 +149,9 @@ export function mapResultToSubmission(r) {
     requiresManualReview: Boolean(r.requires_manual_review),
     manualReviewReasons: r.manual_review_reasons || [],
     teacherComment: r.teacher_comment || '',
+    approvedAt: r.approved_at || null,
+    modifiedByTeacherId: r.modified_by_teacher_id || null,
+    auditHistory: r.audit_history || [],
     aiTotalMarks: Number(r.ai_total_marks),
     evaluations: (r.question_wise_marks || []).map((q) => ({
       questionId: q.question_id,
@@ -154,6 +167,7 @@ export function mapResultToSubmission(r) {
       conceptCoverage: q.concept_coverage,
       matchedKeywords: q.matched_keywords || [],
       missingKeywords: q.missing_keywords || [],
+      rubricEvaluation: q.rubric_evaluation || {},
       feedback: q.feedback || [],
       teacherNote: q.teacher_note || '',
     })),
@@ -184,7 +198,9 @@ export function mapPendingSubmission(s) {
     approvalStatus: 'pending',
     isDemoData: false,
     teacherApproved: false,
+    storagePath: s.storage_path || '',
     ocrConfidence: s.ocr_confidence,
+    ocrCleanedText: s.ocr_cleaned_text || '',
     overallConfidence: null,
     requiresManualReview: s.evaluation_status === 'Manual review required',
     manualReviewReasons: s.error_message ? [s.error_message] : [],

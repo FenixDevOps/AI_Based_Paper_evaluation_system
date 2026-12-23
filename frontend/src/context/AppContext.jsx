@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import {
+  AUTH_EXPIRED_EVENT,
   TOKEN_KEY,
   apiClient,
   extractApiError,
@@ -134,6 +135,19 @@ export function AppProvider({ children }) {
     }
   }, [user, addToast]);
 
+  // Sync React state immediately when Axios detects an expired JWT (HTTP 401)
+  useEffect(() => {
+    const handleAuthExpired = () => {
+      setUser(null);
+      setExaminations([]);
+      setSubmissions([]);
+      setAnalytics(EMPTY_ANALYTICS);
+      addToast('Your session has expired. Please sign in again.', 'warning');
+    };
+    window.addEventListener(AUTH_EXPIRED_EVENT, handleAuthExpired);
+    return () => window.removeEventListener(AUTH_EXPIRED_EVENT, handleAuthExpired);
+  }, [addToast]);
+
   // Initial health check + session restore from JWT token
   useEffect(() => {
     let cancelled = false;
@@ -177,7 +191,7 @@ export function AppProvider({ children }) {
 
   // ---------- Authentication ----------
   const login = useCallback(
-    async ({ email, password }) => {
+    async ({ email, password, role }) => {
       try {
         const { data } = await apiClient.post('/login', {
           email: email.trim().toLowerCase(),
@@ -189,7 +203,14 @@ export function AppProvider({ children }) {
         setUser(mapped);
         setApiConnected(true);
         await refreshData(mapped);
-        addToast(`Welcome back, ${mapped.name}`);
+        if (role && mapped.role !== role) {
+          addToast(
+            `Signed in as ${mapped.role === 'teacher' ? 'Teacher' : 'Student'} (verified by your account).`,
+            'info'
+          );
+        } else {
+          addToast(`Welcome back, ${mapped.name}`);
+        }
         return { ok: true, user: mapped };
       } catch (error) {
         return { ok: false, error: extractApiError(error, 'Invalid email or password.') };
@@ -463,6 +484,58 @@ export function AppProvider({ children }) {
     [addToast, pushNotification]
   );
 
+  // ---------- Run Real Phase 3 OCR Only (Teacher) ----------
+  const runOcr = useCallback(
+    async (submissionId, { forceOcr = false } = {}) => {
+      try {
+        const { data } = await apiClient.post(`/ocr/${submissionId}`, null, {
+          params: { force_ocr: forceOcr },
+        });
+        setSubmissions((prev) =>
+          prev.map((s) =>
+            String(s.id) === String(submissionId)
+              ? {
+                  ...s,
+                  ocrStatus: data.ocr_status,
+                  ocrConfidence: data.ocr_confidence,
+                  ocrCleanedText: data.cleaned_text || '',
+                  requiresManualReview: Boolean(data.requires_manual_review),
+                  manualReviewReasons: data.manual_review_reasons || [],
+                }
+              : s
+          )
+        );
+        addToast(
+          data.requires_manual_review
+            ? 'OCR completed — manual review recommended.'
+            : 'OCR text extraction completed.'
+        );
+        return { ok: true, data };
+      } catch (error) {
+        const msg = extractApiError(error, 'OCR extraction failed.');
+        addToast(msg, 'error');
+        return { ok: false, error: msg };
+      }
+    },
+    [addToast]
+  );
+
+  const getSubmissionDownloadUrl = useCallback(
+    async (submissionId) => {
+      try {
+        const { data } = await apiClient.get(`/submissions/${submissionId}/download-url`, {
+          params: { expires_in: 300 },
+        });
+        return { ok: true, url: data.signed_url };
+      } catch (error) {
+        const msg = extractApiError(error, 'Could not open original file.');
+        addToast(msg, 'error');
+        return { ok: false, error: msg };
+      }
+    },
+    [addToast]
+  );
+
   // ---------- Run Real Phase 3 OCR + Phase 1 AI Evaluation ----------
   const runEvaluation = useCallback(
     async (submissionId, { forceOcr = false } = {}) => {
@@ -580,6 +653,8 @@ export function AppProvider({ children }) {
       updateQuestion,
       deleteQuestion,
       submitAnswerSheet,
+      runOcr,
+      getSubmissionDownloadUrl,
       runEvaluation,
       saveEvaluationReview,
       markAllNotificationsRead,
@@ -609,6 +684,8 @@ export function AppProvider({ children }) {
       updateQuestion,
       deleteQuestion,
       submitAnswerSheet,
+      runOcr,
+      getSubmissionDownloadUrl,
       runEvaluation,
       saveEvaluationReview,
       markAllNotificationsRead,

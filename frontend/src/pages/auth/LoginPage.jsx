@@ -10,7 +10,7 @@ export function LoginPage() {
   const navigate = useNavigate();
 
   const [role, setRole] = useState('teacher');
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(() => localStorage.getItem('gradelens_remember_email') || '');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
@@ -140,7 +140,7 @@ export function LoginPage() {
             <div className="mb-5 flex items-start gap-2 rounded-md border border-blue-200 bg-brand-50 px-3 py-2.5 text-xs text-brand-800">
               <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-600" />
               <p className="leading-relaxed">
-                <strong>Backend Authentication:</strong> Sign in with your registered teacher or student account. New users can create an account below.
+                <strong>Backend Authentication:</strong> Sign in with your registered email and password. Your account role (Teacher or Student) is always verified securely by the backend.
               </p>
             </div>
 

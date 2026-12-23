@@ -44,6 +44,7 @@ def to_submission_response(sub: PgAnswerSheet) -> SubmissionResponse:
         ocr_status=sub.ocr_status,
         evaluation_status=sub.evaluation_status,
         ocr_confidence=float(sub.ocr_confidence) if sub.ocr_confidence is not None else None,
+        ocr_cleaned_text=sub.ocr_cleaned_text or "",
         error_message=sub.error_message,
         submitted_at=sub.uploaded_at,
         updated_at=sub.updated_at,
@@ -57,6 +58,25 @@ async def create_submission_upload(
     file: UploadFile,
 ) -> PgAnswerSheet:
     exam = get_exam_or_404(db, exam_id)
+
+    if exam.status != "active":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"This examination is not open for submissions (current status: {exam.status}).",
+        )
+
+    existing_sub = db.scalar(
+        select(PgAnswerSheet).where(
+            PgAnswerSheet.student_id == student.id,
+            PgAnswerSheet.examination_id == exam.id,
+        )
+    )
+    if existing_sub is not None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="You have already submitted an answer sheet for this examination.",
+        )
+
     uploaded_to_cloud = False
 
     if use_supabase_storage():

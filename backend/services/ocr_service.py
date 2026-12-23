@@ -49,8 +49,17 @@ def _persist_extracted_answers(
         matched = by_key.get(canonical_q_key(q.question_number))
         text_val = str(matched.get("answer_text", "")).strip() if matched else ""
         raw_page = matched.get("page_number") if matched else None
+        raw_pages = matched.get("page_numbers") if matched else None
+        if raw_page is None and isinstance(raw_pages, list) and raw_pages:
+            raw_page = raw_pages[0]
         page_num = int(raw_page) if isinstance(raw_page, (int, float)) and int(raw_page) >= 1 else None
-        status_val = "extracted" if (matched and text_val) else ("empty" if matched else "missing")
+        has_warnings = bool(matched and (matched.get("warnings") or matched.get("is_duplicate")))
+        if matched and text_val:
+            status_val = "manual_review_required" if has_warnings else "extracted"
+        elif matched:
+            status_val = "empty"
+        else:
+            status_val = "missing"
 
         existing = db.scalar(
             select(PgExtractedAnswer).where(
