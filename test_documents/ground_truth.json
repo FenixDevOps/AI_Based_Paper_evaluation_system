@@ -1,0 +1,47 @@
+{
+  "test_documents/images/sample_clear.png": {
+    "type": "clear_printed",
+    "ground_truth": "Q1: Explain DBMS.\nAnswer: DBMS is software used to manage\nand organize databases efficiently.\nQ2: Explain normalization.\nAnswer: Normalization is a database design\ntechnique used to reduce redundancy.",
+    "expected_questions": 2
+  },
+  "test_documents/images/sample_clear.jpg": {
+    "type": "clear_printed",
+    "ground_truth": "Q1: Explain DBMS.\nAnswer: DBMS is software used to manage\nand organize databases efficiently.\nQ2: Explain normalization.\nAnswer: Normalization is a database design\ntechnique used to reduce redundancy.",
+    "expected_questions": 2
+  },
+  "test_documents/images/sample_clear.jpeg": {
+    "type": "clear_printed",
+    "ground_truth": "Q1: Explain DBMS.\nAnswer: DBMS is software used to manage\nand organize databases efficiently.\nQ2: Explain normalization.\nAnswer: Normalization is a database design\ntechnique used to reduce redundancy.",
+    "expected_questions": 2
+  },
+  "test_documents/images/sample_blurred.png": {
+    "type": "blurred",
+    "ground_truth": "Q1: Explain DBMS.\nAnswer: DBMS is software used to manage\nand organize databases efficiently.\nQ2: Explain normalization.\nAnswer: Normalization is a database design\ntechnique used to reduce redundancy.",
+    "expected_questions": 2
+  },
+  "test_documents/images/sample_rotated.png": {
+    "type": "rotated_5deg",
+    "ground_truth": "Q1: Explain DBMS.\nAnswer: DBMS is software used to manage\nand organize databases efficiently.\nQ2: Explain normalization.\nAnswer: Normalization is a database design\ntechnique used to reduce redundancy.",
+    "expected_questions": 2
+  },
+  "test_documents/images/sample_lowres.png": {
+    "type": "low_resolution",
+    "ground_truth": "Q1: Explain DBMS.\nAnswer: DBMS is software used to manage\nand organize databases efficiently.\nQ2: Explain normalization.\nAnswer: Normalization is a database design\ntechnique used to reduce redundancy.",
+    "expected_questions": 2
+  },
+  "test_documents/images/sample_cursive_font_synthetic.png": {
+    "type": "synthetic_cursive_font_proxy",
+    "ground_truth": "Q1: Explain DBMS.\nAnswer: DBMS stores and manages data.",
+    "expected_questions": 1
+  },
+  "test_documents/pdfs/sample_digital.pdf": {
+    "type": "digital_pdf_2pages",
+    "ground_truth": "Q1: Explain DBMS.\nAnswer: DBMS is software used to manage\nand organize databases efficiently.\nQ2: Explain normalization.\nAnswer: Normalization is a database design\ntechnique used to reduce redundancy.\nQ3: What is a stack?\nAnswer: A stack is a linear data structure\nthat follows the LIFO principle.",
+    "expected_questions": 3
+  },
+  "test_documents/pdfs/sample_scanned_multipage.pdf": {
+    "type": "scanned_pdf_2pages",
+    "ground_truth": "Q1: Explain DBMS.\nAnswer: DBMS is software used to manage\nand organize databases efficiently.\nQ2: Explain normalization.\nAnswer: Normalization is a database design\ntechnique used to reduce redundancy.\nQ3: What is a stack?\nAnswer: A stack is a linear data structure\nthat follows the LIFO principle.",
+    "expected_questions": 3
+  }
+}

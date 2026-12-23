@@ -22,11 +22,14 @@ htmlcov/
 models/*
 !models/.gitkeep
 
-# Evaluation run outputs (keep directory)
+# Evaluation & OCR run outputs (keep directories)
 results/*.json
 results/*.csv
 results/*.txt
 !results/.gitkeep
+ocr_results/*.json
+ocr_results/*.txt
+!ocr_results/.gitkeep
 
 # OS / IDE
 .DS_Store

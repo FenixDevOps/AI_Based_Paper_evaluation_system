@@ -1,4 +1,4 @@
-# Core AI & NLP
+# Phase 1 & 2: Core AI Evaluation Engine & NLP
 sentence-transformers>=3.0.0
 torch>=2.2.0
 transformers>=4.40.0
@@ -9,6 +9,12 @@ numpy>=1.26.0,<3.0.0
 pandas>=2.1.0
 scikit-learn>=1.4.0
 scipy>=1.11.0
+
+# Phase 3: OCR & Document Processing
+easyocr>=1.7.1
+opencv-python>=4.9.0
+pymupdf>=1.24.0
+pillow>=10.0.0
 
 # Testing
 pytest>=8.0.0
